@@ -1,0 +1,35 @@
+.strip {
+  position: relative;
+  height: 2.5rem;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #12403c;
+}
+.strip > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.strip > .zone[data-kind='work'] {
+  background: #2f665d;
+}
+.strip > .zone[data-kind='night'] {
+  background: #051f20;
+}
+.strip > .midnight {
+  border-left: 1px solid var(--lane-bright);
+}
+.strip > .run,
+.strip > .conflict {
+  top: 0.75rem;
+  bottom: 0.75rem;
+  min-width: 3px;
+}
+.run {
+  background: var(--lime);
+}
+.conflict {
+  overflow: hidden;
+  outline: 1.5px solid var(--salmon);
+  outline-offset: -1.5px;
+}

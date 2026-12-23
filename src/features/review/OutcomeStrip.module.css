@@ -1,0 +1,85 @@
+.strip table {
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 2px;
+}
+.strip thead td,
+.strip tbody th {
+  width: 1.5rem;
+  font: 700 var(--text-sm) / 1 var(--display);
+}
+.strip thead th {
+  position: relative;
+  height: 1.875rem;
+  padding: 0;
+  font-size: 0.8125rem;
+  line-height: 1;
+  text-align: center;
+  vertical-align: middle;
+  color: var(--ink-faint);
+}
+.strip thead th[data-disputed] {
+  border-radius: 2px;
+  background: var(--ink);
+  color: var(--white);
+}
+.strip tbody td {
+  position: relative;
+  height: 2.25rem;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 2px;
+}
+.strip tbody td[data-outcome='pass'] {
+  background: var(--teal);
+}
+.strip tbody td[data-outcome='fail'] {
+  box-shadow: inset 0 0 0 1.5px var(--brick);
+}
+.strip tbody td[data-outcome='open'] {
+  box-shadow: inset 0 0 0 1.5px #b7cac3;
+}
+.strip td svg {
+  position: absolute;
+  inset: 0;
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.75rem;
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+}
+.key li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.key li::before {
+  content: '';
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 2px;
+}
+.key [data-outcome='pass']::before {
+  background: var(--teal);
+}
+.key [data-outcome='fail']::before {
+  background: repeating-linear-gradient(-45deg, var(--brick) 0 1.5px, #ffe4dc 1.5px 4px);
+  box-shadow: inset 0 0 0 1.5px var(--brick);
+}
+.key [data-outcome='open']::before {
+  box-shadow: inset 0 0 0 1.5px #b7cac3;
+}
+.key [data-disputed]::before {
+  background: var(--ink);
+}
+
+@media (max-width: 47.99rem) {
+  .strip thead th {
+    font-size: 0.6875rem;
+    letter-spacing: -0.04em;
+  }
+}

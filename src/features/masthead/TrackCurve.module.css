@@ -1,0 +1,61 @@
+.track {
+  pointer-events: none;
+}
+.track path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.lane {
+  stroke: var(--lane);
+  stroke-width: var(--lane-stroke, 1.5px);
+}
+.lime {
+  stroke: var(--lime);
+  stroke-width: var(--lime-stroke, 4px);
+}
+.finish {
+  stroke: var(--lane-bright);
+  stroke-width: 2px;
+  stroke-linecap: round;
+}
+.gap,
+.runner {
+  stroke: var(--green);
+  stroke-linecap: round;
+}
+.runner {
+  stroke: var(--lime);
+}
+
+.band {
+  width: calc(100% + 2 * var(--gutter));
+  height: 4.5rem;
+  margin: 0.75rem calc(-1 * var(--gutter)) 0;
+}
+.corner {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .band {
+    height: 6rem;
+  }
+  .band .lime {
+    stroke-width: 5px;
+  }
+}
+@media (min-width: 64rem) {
+  .band {
+    display: none;
+  }
+  /* From just below the masthead to the hairline, and out to the edge of the window. */
+  .corner {
+    display: block;
+    position: absolute;
+    top: -1rem;
+    bottom: 0;
+    left: 53%;
+    width: calc(50vw - 3%);
+    height: calc(100% + 1rem);
+  }
+}

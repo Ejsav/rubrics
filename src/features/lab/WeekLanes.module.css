@@ -1,0 +1,233 @@
+.week {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--green-line);
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  margin-bottom: 1rem;
+}
+.head h2 {
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
+.reading {
+  font-size: var(--text-sm);
+  color: var(--mist);
+}
+.reading b {
+  color: var(--white);
+}
+
+.grid {
+  --lane: 1.625rem;
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+}
+.names li {
+  display: flex;
+  align-items: center;
+  height: var(--lane);
+  font: 500 var(--text-sm) / 1 var(--display);
+  color: var(--mist-soft);
+}
+.names li[data-selected] {
+  font-weight: 700;
+  color: var(--white);
+}
+
+.lanes {
+  cursor: crosshair;
+  touch-action: pan-y;
+  user-select: none;
+}
+.lane {
+  position: relative;
+  height: var(--lane);
+  border-block: 2px solid var(--green);
+}
+.band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  container-type: inline-size;
+  border-right: 2px solid var(--green);
+  opacity: 0.5;
+  transition:
+    left var(--move) var(--ease),
+    width var(--move) var(--ease),
+    opacity var(--quick) var(--ease);
+}
+.lane[data-selected] .band,
+.lane:hover .band {
+  opacity: 1;
+}
+.band[data-kind='open'] {
+  background: var(--lime);
+  color: var(--ink);
+}
+.band[data-kind='work'] {
+  background: var(--green-zone);
+  color: var(--salmon);
+}
+.band[data-kind='night'] {
+  background: #051f20;
+  color: var(--salmon);
+}
+.band span {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1;
+}
+@container (min-width: 2.25rem) {
+  .lane[data-selected] .band span {
+    display: grid;
+  }
+}
+
+.pin,
+.probe {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 4px;
+  margin-left: -2px;
+  background: var(--white);
+  box-shadow: 0 0 0 2px var(--green);
+  pointer-events: none;
+}
+.pin::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.875rem;
+  height: 0.875rem;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: inherit;
+  box-shadow: inherit;
+}
+.pin::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: inherit;
+}
+.probe {
+  width: 2px;
+  margin-left: -1px;
+  opacity: 0.8;
+}
+
+.axis {
+  position: relative;
+  grid-column: 2;
+  height: 1.25rem;
+  margin-top: 0.5rem;
+  font: 500 var(--text-xs) / 1 var(--display);
+  color: var(--mist-soft);
+}
+.axis span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.axis span:first-child {
+  transform: none;
+}
+.axis span:last-child {
+  transform: translateX(-100%);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  margin-top: 0.75rem;
+  font-size: var(--text-xs);
+  color: var(--mist-soft);
+}
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+.key li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.key li::before {
+  content: '';
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 2px;
+  background: var(--lime);
+}
+.key li[data-kind='work']::before {
+  background: var(--green-zone);
+  box-shadow: inset 0 0 0 1px var(--lane);
+}
+.key li[data-kind='night']::before {
+  background: #051f20;
+  box-shadow: inset 0 0 0 1px var(--lane);
+}
+
+.list summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  list-style: none;
+}
+.list summary::-webkit-details-marker {
+  display: none;
+}
+.list summary:hover {
+  color: var(--lime);
+}
+.list dl {
+  max-width: 44rem;
+  padding-bottom: 0.75rem;
+  font-size: var(--text-sm);
+}
+.list dl > div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  padding-block: 0.4375rem;
+  border-bottom: 1px solid var(--green-line);
+}
+.list dt {
+  font-weight: 600;
+}
+.list dd {
+  color: var(--mist);
+}
+
+@media (max-width: 47.99rem) {
+  .axis span:nth-child(even) {
+    display: none;
+  }
+  .grid {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+  }
+}
+/* Lanes become full-size touch targets without a mouse. */
+@media (pointer: coarse) {
+  .grid {
+    --lane: 2.75rem;
+  }
+}

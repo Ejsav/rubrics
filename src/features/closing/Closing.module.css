@@ -1,0 +1,121 @@
+.closing {
+  padding-block: var(--section);
+}
+.inner {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 4.5rem);
+}
+.lesson {
+  max-width: 30em;
+  margin-top: 1.5rem;
+  font: 500 clamp(1.4375rem, 1.1rem + 1.6vw, 2.375rem) / 1.3 var(--display);
+  letter-spacing: -0.018em;
+}
+
+.pair caption {
+  margin-bottom: 0.75rem;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-align: left;
+}
+.pair tbody :is(th, td) {
+  padding: 0.875rem 1rem 0.875rem 0;
+  border-top: 1px solid var(--green-line);
+  color: var(--mist);
+}
+.pair tbody tr:last-child :is(th, td) {
+  border-bottom: 1px solid var(--green-line);
+}
+.pair tbody th {
+  font-weight: 700;
+  color: var(--white);
+}
+.pair tbody td:nth-child(3) {
+  font-weight: 700;
+  color: var(--lime);
+}
+.pair tbody td[data-conflict] {
+  color: var(--salmon);
+}
+.pair tbody td:last-child {
+  padding-right: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+  text-align: right;
+  color: var(--white);
+}
+
+.method h3 {
+  font-family: var(--body);
+  font-size: var(--text-sm);
+  letter-spacing: 0;
+}
+.method p {
+  max-width: 38rem;
+  margin-top: 0.625rem;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--mist);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.footer > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 2rem;
+  padding-block: 1rem;
+  font-size: var(--text-sm);
+  color: var(--mist);
+}
+.footer > div::before {
+  content: '';
+  flex-basis: 100%;
+  height: 1px;
+  margin-bottom: 1rem;
+  background: var(--green-line);
+}
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+.footer a:hover {
+  color: var(--lime);
+}
+
+@media (max-width: 47.99rem) {
+  .pair tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: 0.875rem;
+    border-top: 1px solid var(--green-line);
+  }
+  .pair tbody tr:last-child {
+    border-bottom: 1px solid var(--green-line);
+  }
+  .pair tbody :is(th, td),
+  .pair tbody tr:last-child :is(th, td) {
+    padding: 0;
+    border: 0;
+  }
+  .pair tbody td:nth-child(3) {
+    grid-area: 1 / 2;
+    text-align: right;
+  }
+}
+@media (min-width: 64rem) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(3rem, 7vw, 7rem);
+  }
+  .inner > :first-child {
+    grid-column: 1 / -1;
+  }
+}

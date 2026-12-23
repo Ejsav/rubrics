@@ -1,0 +1,112 @@
+.review {
+  padding-block: var(--section);
+  border-top: 1px solid var(--divider);
+  background: var(--paper);
+}
+.intro {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: clamp(1.75rem, 3vw, 2.75rem);
+}
+.intro h2 {
+  font-size: var(--text-h2);
+}
+.intro p:not(:global(.eyebrow)) {
+  max-width: 44rem;
+  font-size: var(--text-lg);
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.workspace {
+  display: grid;
+  gap: 2rem;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.875rem 2rem;
+  padding-bottom: 1.125rem;
+  border-bottom: 2px solid var(--green);
+}
+.slots :global(.figures) {
+  font-weight: 500;
+}
+.keys {
+  display: none;
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+}
+.keys kbd {
+  display: inline-block;
+  min-width: 1.375rem;
+  padding: 0.1875rem 0.3125rem;
+  border: 1px solid #b7cac3;
+  border-radius: 2px;
+  background: var(--white);
+  font: 400 0.75rem/1 var(--mono);
+  text-align: center;
+  color: var(--ink);
+}
+
+.rows {
+  container: rows / inline-size;
+}
+.side {
+  display: grid;
+  gap: 1.5rem;
+  align-content: start;
+}
+
+/* Phones keep the score in view while the list scrolls. */
+.dock {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3.25rem;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 0.5rem var(--gutter);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+.dock span:first-child {
+  margin-right: auto;
+}
+.dock b {
+  font-size: 1.25rem;
+  color: var(--lime);
+}
+
+@media (max-width: 47.99rem) {
+  .slots {
+    width: 100%;
+  }
+  .slots label {
+    flex: 1;
+  }
+}
+@media (hover: hover) and (min-width: 48rem) {
+  .keys {
+    display: block;
+  }
+}
+@media (min-width: 64rem) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 22.5rem;
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+  }
+  .side {
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+  }
+  .dock {
+    display: none;
+  }
+}

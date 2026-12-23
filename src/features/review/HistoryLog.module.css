@@ -1,0 +1,59 @@
+.history header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.history h3 {
+  margin-right: auto;
+  font-size: 1.1875rem;
+}
+.empty {
+  margin-top: 0.75rem;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+.steps {
+  /* Whatever is left below the score, so the list never runs past the window. */
+  max-height: clamp(7rem, 100vh - 36rem, 14rem);
+  margin-top: 0.75rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-block: 1px solid var(--divider);
+}
+.steps button {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: baseline;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.5rem;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: none;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  text-align: left;
+}
+.steps li + li button {
+  border-top: 1px solid #e3ebe7;
+}
+.steps button:hover {
+  background: var(--sage);
+}
+.steps button:focus-visible {
+  outline-offset: -3px;
+}
+.steps [aria-current] {
+  border-left-color: var(--teal);
+  background: var(--sage);
+  font-weight: 600;
+}
+.steps :global(.id) {
+  color: var(--ink-faint);
+}
+.steps [data-undone] button {
+  color: var(--ink-faint);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}

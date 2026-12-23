@@ -1,0 +1,338 @@
+.timeline {
+  --bar-top: 3.5rem;
+  --bar-height: 3.25rem;
+  /* Space kept between labels and the ends of the axis */
+  --inset: 0rem;
+  user-select: none;
+}
+
+.days {
+  position: relative;
+  height: 1.875rem;
+}
+.day {
+  /* A little more than any weekday name needs, so the last one stops short of the edge */
+  --room: calc(var(--letters) * 0.62em);
+  position: absolute;
+  bottom: 0.375rem;
+  left: clamp(var(--inset), var(--at), 100% - var(--inset) - var(--room));
+  font: 600 1.125rem/1 var(--display);
+  white-space: nowrap;
+  transition: left var(--move) var(--ease);
+}
+
+.plot {
+  position: relative;
+  height: 12.25rem;
+  border-top: 1px solid var(--lane);
+  overflow: hidden;
+}
+
+/* Shaded windows */
+.zone {
+  --ground: var(--green-zone);
+  position: absolute;
+  top: 0;
+  bottom: 1.75rem;
+  background: var(--ground);
+  transition:
+    left var(--move) var(--ease),
+    width var(--move) var(--ease),
+    background-color var(--move) var(--ease);
+}
+.zone[data-kind='night'] {
+  --ground: #051f20;
+}
+.zone[data-on='false'] {
+  --ground: var(--green);
+}
+.zoneLabel {
+  position: absolute;
+  z-index: 1;
+  inset: 0.625rem 0.75rem auto;
+  display: flex;
+  flex-wrap: wrap;
+  height: 2.375rem;
+  overflow: hidden;
+  font-size: var(--text-xs);
+  line-height: 1.35;
+}
+/* Fills the first row, so a label that is too wide wraps below it and out of sight. */
+.zoneLabel::before {
+  content: '';
+  height: 100%;
+}
+.zoneLabel > span {
+  flex: 1 0 auto;
+  width: min-content;
+}
+/* The fill interrupts the grid, so no line runs through a word, and covers the shorter label. */
+.zoneLabel > span > span {
+  display: inline-block;
+  margin-right: 0.25rem;
+  padding: 0.125rem 0.25rem 0.125rem 0;
+  background: var(--ground);
+  color: var(--mist-soft);
+  white-space: nowrap;
+}
+.zoneLabel b {
+  font-weight: 600;
+  color: var(--mist);
+}
+
+/* Axis */
+.tick {
+  position: absolute;
+  top: 0;
+  bottom: 1.75rem;
+  border-left: 1px solid rgb(144 191 163 / 0.16);
+  transition: left var(--move) var(--ease);
+}
+.tick[data-major] {
+  border-color: rgb(144 191 163 / 0.34);
+}
+/* Fainter behind the run, where the clock times sit. */
+.tick[data-midnight] {
+  width: 2px;
+  border: 0;
+  background: linear-gradient(
+    var(--lane-bright) calc(var(--bar-top) - 0.25rem),
+    rgb(144 191 163 / 0.3) 0 calc(var(--bar-top) + var(--bar-height) + 0.25rem),
+    var(--lane-bright) 0
+  );
+}
+.tick span {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  transform: translateX(-50%);
+  font: 500 var(--text-xs) / 1 var(--display);
+  font-variant-numeric: tabular-nums;
+  color: var(--mist-soft);
+  white-space: nowrap;
+}
+.tick[data-edge='left'] span {
+  transform: translateX(calc(var(--inset) / 2));
+}
+/* A line on the very last pixel would otherwise fall outside the plot. */
+.tick[data-edge='right'] {
+  margin-left: -2px;
+}
+.tick[data-edge='right'] span {
+  transform: translateX(calc(-100% - var(--inset) / 2));
+}
+
+/* The run */
+.bar {
+  position: absolute;
+  top: var(--bar-top);
+  height: var(--bar-height);
+  min-width: 3px;
+  background: var(--lime);
+  border-radius: var(--radius);
+  cursor: grab;
+  touch-action: pan-y;
+  transition:
+    left var(--move) var(--ease),
+    width var(--move) var(--ease);
+}
+/* A one-minute run is still easy to grab. */
+.bar::before {
+  content: '';
+  position: absolute;
+  inset: -0.25rem 0;
+  left: min(0px, calc(50% - 1.375rem));
+  right: min(0px, calc(50% - 1.375rem));
+}
+.bar:hover {
+  background: #d2fa83;
+}
+.length {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  container-type: inline-size;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* Shown only when the clear part of the run has room for it. */
+.length span {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  padding-left: 0.75rem;
+  font: 700 0.9375rem/1 var(--display);
+  color: var(--ink);
+  white-space: nowrap;
+}
+@container (min-width: 4.25rem) {
+  .length span {
+    display: flex;
+  }
+}
+.conflict {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+  border: 2px solid var(--salmon);
+  border-radius: var(--radius);
+  background: var(--green);
+  animation: appear var(--move) var(--ease);
+}
+.conflict svg {
+  position: absolute;
+  inset: 0;
+}
+.end {
+  position: absolute;
+  top: var(--bar-top);
+  width: 2.75rem;
+  height: var(--bar-height);
+  margin-left: -0.75rem;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  transition: left var(--move) var(--ease);
+}
+.end::before {
+  content: '';
+  position: absolute;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  left: 0.875rem;
+  width: 0.25rem;
+  border-radius: 2px;
+  background: var(--white);
+}
+.end:hover::before {
+  top: 0.25rem;
+  bottom: 0.25rem;
+}
+
+.time {
+  position: absolute;
+  top: var(--bar-top);
+  height: var(--bar-height);
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  font-size: 1.0625rem;
+  white-space: nowrap;
+  transition:
+    left var(--move) var(--ease),
+    right var(--move) var(--ease);
+}
+.from {
+  padding-right: 0.75rem;
+}
+.until {
+  padding-left: 0.875rem;
+}
+
+/* Exact size of a conflict, measured under the run */
+.bracket {
+  position: absolute;
+  top: calc(var(--bar-top) + var(--bar-height) + 0.375rem);
+  height: 0.5rem;
+  border: solid var(--salmon);
+  border-width: 0 2px 2px;
+  transition:
+    left var(--move) var(--ease),
+    width var(--move) var(--ease);
+  animation: appear var(--move) var(--ease);
+}
+.bracket p {
+  position: absolute;
+  top: 0.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--text-sm);
+  line-height: 1.2;
+  color: var(--salmon);
+  white-space: nowrap;
+}
+.bracket[data-crowded] span {
+  display: none;
+}
+.bracket[data-kind='night'] p {
+  text-shadow:
+    0 0 2px #051f20,
+    0 0 3px #051f20,
+    0 0 4px #051f20,
+    0 0 5px #051f20;
+}
+.bracket p[data-edge='left'] {
+  left: 0;
+  transform: none;
+}
+.bracket p[data-edge='right'] {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.hint {
+  margin-top: 0.625rem;
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--mist-soft);
+}
+
+.timeline[data-dragging] :is(.bar, .end, .time, .bracket, .zone, .tick) {
+  transition: none;
+}
+.timeline[data-dragging] .bar {
+  cursor: grabbing;
+}
+
+@media (max-width: 47.99rem) {
+  .timeline {
+    --inset: var(--gutter);
+    margin-inline: calc(-1 * var(--gutter));
+  }
+  .hint {
+    margin-inline: var(--gutter);
+  }
+  .days[data-pair] .day {
+    --room: 2.25em;
+  }
+  .days[data-pair] .day span,
+  .ticks[data-tight] .tick[data-edge] span,
+  .bracket[data-shared] span {
+    display: none;
+  }
+  .zoneLabel {
+    inset-inline: 0.5rem 0.25rem;
+  }
+  .time {
+    font-size: 0.875rem;
+  }
+  .from {
+    padding-right: 0.5rem;
+  }
+  .until {
+    padding-left: 0.6875rem;
+  }
+}
+@media (max-width: 21.99rem) {
+  .tick[data-edge] span {
+    display: none;
+  }
+  .time {
+    font-size: 0.75rem;
+  }
+  .bracket p {
+    font-size: var(--text-xs);
+  }
+}
+@media (hover: none) {
+  .hint span {
+    display: none;
+  }
+}

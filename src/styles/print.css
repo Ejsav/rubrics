@@ -1,0 +1,27 @@
+/* Printing gives the full before and after comparison, whatever the page is showing.
+   The one-page sheet has its own rules in Sheet.module.css. */
+@media print {
+  @page {
+    size: landscape;
+    margin: 8mm;
+  }
+  html,
+  body {
+    background: #fff;
+  }
+  body {
+    font-size: 8.5pt;
+    line-height: 1.35;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .no-print,
+  .skip,
+  dialog {
+    display: none !important;
+  }
+  .wrap {
+    max-width: none;
+    padding: 0;
+  }
+}

@@ -1,0 +1,65 @@
+.masthead {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  background: transparent;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4rem;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  font: 700 1.1875rem/1 var(--display);
+  letter-spacing: -0.015em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.brand::before {
+  content: '';
+  width: 1.5rem;
+  height: 0.3125rem;
+  background: var(--lime);
+}
+.bar nav {
+  display: flex;
+  gap: clamp(1rem, 3vw, 2rem);
+}
+.bar nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration-color: var(--lime);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+  white-space: nowrap;
+}
+.bar nav a:hover {
+  color: var(--lime);
+}
+
+@media (max-width: 29.99rem) {
+  .more {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .brand::before {
+    width: 1rem;
+  }
+}
+@media (max-width: 21.99rem) {
+  .brand::before {
+    display: none;
+  }
+}

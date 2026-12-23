@@ -1,0 +1,101 @@
+[
+  {
+    "id": "weekday",
+    "title": "Monday conflict",
+    "day": 0,
+    "start": "08:45",
+    "minutes": 30,
+    "early5k": false,
+    "expected": 485
+  },
+  {
+    "id": "weekend",
+    "title": "Same time on Saturday",
+    "day": 5,
+    "start": "08:45",
+    "minutes": 30,
+    "early5k": false,
+    "expected": 545
+  },
+  {
+    "id": "overnight",
+    "title": "Late Wednesday",
+    "day": 2,
+    "start": "23:30",
+    "minutes": 20,
+    "early5k": false,
+    "expected": 505
+  },
+  {
+    "id": "early",
+    "title": "Full distance in week 3",
+    "day": 0,
+    "start": "17:15",
+    "minutes": 30,
+    "early5k": true,
+    "expected": 465
+  },
+  {
+    "id": "both",
+    "title": "Both penalties",
+    "day": 2,
+    "start": "23:30",
+    "minutes": 20,
+    "early5k": true,
+    "expected": 425
+  },
+  {
+    "id": "boundary",
+    "title": "Finish at 9 AM",
+    "day": 0,
+    "start": "08:30",
+    "minutes": 30,
+    "early5k": false,
+    "expected": 545
+  },
+  {
+    "id": "one-minute",
+    "title": "Finish at 9:01 AM",
+    "day": 0,
+    "start": "08:30",
+    "minutes": 31,
+    "early5k": false,
+    "expected": 485
+  },
+  {
+    "id": "start-of-evening",
+    "title": "Start at 5 PM",
+    "day": 4,
+    "start": "17:00",
+    "minutes": 30,
+    "early5k": false,
+    "expected": 545
+  },
+  {
+    "id": "end-of-night",
+    "title": "Start at 5 AM",
+    "day": 3,
+    "start": "05:00",
+    "minutes": 30,
+    "early5k": false,
+    "expected": 545
+  },
+  {
+    "id": "cross-midnight",
+    "title": "Sunday into Monday",
+    "day": 6,
+    "start": "23:45",
+    "minutes": 30,
+    "early5k": false,
+    "expected": 505
+  },
+  {
+    "id": "combined",
+    "title": "Early run during work",
+    "day": 1,
+    "start": "15:30",
+    "minutes": 30,
+    "early5k": true,
+    "expected": 405
+  }
+]

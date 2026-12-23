@@ -1,0 +1,95 @@
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('../assets/fonts/space-grotesk.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'DM Sans';
+  src: url('../assets/fonts/dm-sans.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'DM Mono';
+  src: url('../assets/fonts/dm-mono.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* Local fallbacks resized to the web fonts, so text does not move when they arrive. */
+@font-face {
+  font-family: 'Space Grotesk Fallback';
+  src: local('Arial'), local('Liberation Sans');
+  size-adjust: 110.84%;
+  ascent-override: 88.77%;
+  descent-override: 26.34%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'DM Sans Fallback';
+  src: local('Arial'), local('Liberation Sans');
+  size-adjust: 105.36%;
+  ascent-override: 94.15%;
+  descent-override: 29.42%;
+  line-gap-override: 0%;
+}
+
+:root {
+  /* Dark stage */
+  --green: #092d2d;
+  --green-raised: #0f3937;
+  --green-zone: #1a4a45;
+  --green-line: #2f5f58;
+  --lane: #468473;
+  --lane-bright: #90bfa3;
+  --mist: #d3e6df;
+  --mist-soft: #a9c6bc;
+  --lime: #c3f566;
+  --salmon: #ffbaa8;
+
+  /* Light pages */
+  --paper: #fdfcf8;
+  --white: #ffffff;
+  --sage: #edf5f1;
+  --row: #f8faf9;
+  --revised: #f1f8f3;
+  --revised-alt: #eaf4ee;
+  --blush: #fff6f3;
+  --blush-strong: #ffede8;
+  --divider: #cbdad5;
+  --ink: #112b33;
+  --ink-soft: #425961;
+  --ink-faint: #53696d;
+  --teal: #016553;
+  --ochre: #7c4f12;
+  --brick: #a52d24;
+
+  --display: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
+  --body: 'DM Sans', 'DM Sans Fallback', sans-serif;
+  --mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --text-h3: clamp(1.3125rem, 1.2rem + 0.5vw, 1.625rem);
+  --text-h2: clamp(1.9375rem, 1.35rem + 2.4vw, 3.25rem);
+  --text-h1: clamp(2.25rem, 1.2rem + 4.1vw, 4.5rem);
+
+  --gutter: clamp(1rem, 4vw, 3rem);
+  --page: 80rem;
+  --section: clamp(4rem, 2.5rem + 6vw, 8rem);
+  --radius: 3px;
+
+  --quick: 160ms;
+  --move: 420ms;
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --quick: 0ms;
+    --move: 0ms;
+  }
+}

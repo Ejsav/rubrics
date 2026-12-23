@@ -1,0 +1,167 @@
+.lab {
+  position: relative;
+  overflow: hidden;
+}
+.inner {
+  position: relative;
+  display: grid;
+  gap: 2rem;
+  padding-top: 5.25rem;
+  padding-bottom: clamp(3rem, 2rem + 4vw, 5rem);
+}
+
+.opening {
+  position: relative;
+  border-bottom: 1px solid var(--green-line);
+}
+.opening h1 {
+  max-width: 13em;
+  font-size: var(--text-h1);
+}
+.opening p {
+  max-width: 39rem;
+  margin-top: 1.125rem;
+  font-size: var(--text-lg);
+  line-height: 1.45;
+  color: var(--mist);
+}
+
+.notice {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--salmon);
+  background: var(--green-raised);
+}
+
+.bench {
+  display: grid;
+  gap: 1.75rem;
+  scroll-margin-top: 1.5rem;
+}
+/* Only a stopping point for links. The controls inside show their own focus. */
+.bench:focus {
+  outline: none;
+}
+
+.switch {
+  display: grid;
+  gap: 0.875rem;
+}
+.switch p {
+  max-width: 34rem;
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  color: var(--mist-soft);
+}
+.switch b {
+  display: block;
+  color: var(--mist);
+}
+.days label {
+  flex: 1;
+  min-height: 3.5rem;
+  padding-inline: 0.75rem;
+  font: 700 clamp(1.0625rem, 5vw, 1.25rem) / 1 var(--display);
+  letter-spacing: -0.01em;
+}
+.days label > span {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+}
+.days label :global(.figures) {
+  font-weight: 500;
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  min-height: 14rem;
+  padding: 1rem;
+  border: 1px dashed var(--lane);
+  text-align: center;
+  color: var(--mist);
+}
+
+.settings {
+  container: settings / inline-size;
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+}
+.presets {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-size: var(--text-sm);
+}
+.presets > span {
+  color: var(--mist-soft);
+}
+.presets ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.125rem;
+}
+.presets :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--lane);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+  transition: text-decoration-color var(--quick) var(--ease);
+}
+.presets :is(button, a):hover,
+.presets button[aria-pressed='true'] {
+  text-decoration-color: var(--lime);
+}
+
+@media (min-width: 48rem) {
+  .switch {
+    grid-template-columns: 21rem minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .opening {
+    padding-bottom: 2.25rem;
+  }
+  /*
+   * Two columns that share rows without stretching each other. The first two rows
+   * are capped at the height of the score, so the reasons follow it directly.
+   */
+  .bench {
+    grid-template-columns: minmax(0, 1fr) 22.5rem;
+    grid-template-rows: 3.5rem minmax(auto, 4.25rem) auto auto 1fr;
+    column-gap: clamp(2.5rem, 5vw, 4.5rem);
+  }
+  .bench > * {
+    grid-column: 1;
+  }
+  .score {
+    grid-area: 1 / 2 / span 2;
+  }
+  .slot {
+    grid-row: 2 / span 2;
+  }
+  .reasons {
+    grid-area: 3 / 2 / span 3;
+  }
+  .settings {
+    grid-row: 4 / span 2;
+  }
+}

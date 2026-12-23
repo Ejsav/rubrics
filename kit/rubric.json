@@ -1,0 +1,145 @@
+{
+  "prompt": "I want to train for a 5K. I haven’t done any cardio in five years, so I’m starting from scratch. I’d like to work out five days a week and rest the other two, at a park near either my office in Downtown Brooklyn or my apartment in Park Slope. I work Monday to Friday from 9:00 AM to 5:00 PM, so sessions have to fit outside those hours. Please create a four-week exercise program. Include the location and time of each workout, and which exercises I should do. Please present the plan in a structured daily table in an Excel spreadsheet.",
+  "criteria": [
+    {
+      "id": "01",
+      "label": "Duration",
+      "draft": "The response provides an exercise program covering four weeks.",
+      "rule": "The schedule covers exactly four weeks.",
+      "weight": 80,
+      "basis": "Prompt",
+      "category": "Instruction following",
+      "rationale": "A shorter schedule leaves part of the requested training period unplanned."
+    },
+    {
+      "id": "02",
+      "label": "5K goal",
+      "draft": "The program is designed to prepare the user for a 5K.",
+      "rule": "The weekly running schedule ends with a 5 km race.",
+      "weight": 90,
+      "basis": "Judgment",
+      "category": "Reasoning",
+      "rationale": "I used a final 5K to test whether the schedule builds to the runner’s main goal."
+    },
+    {
+      "id": "03",
+      "label": "Starting level",
+      "draft": "The program accommodates a beginner who has not performed cardio in five years.",
+      "rule": "No run in week 1 lasts more than 20 minutes.",
+      "weight": 80,
+      "basis": "Judgment",
+      "category": "Reasoning",
+      "rationale": "After a five-year break, a manageable start matters. I used a time cap to make that testable."
+    },
+    {
+      "id": "04",
+      "label": "Workout days",
+      "draft": "Each week includes exactly five workout days.",
+      "rule": "Each week has workouts on exactly five distinct days.",
+      "weight": 20,
+      "basis": "Prompt",
+      "category": "Instruction following",
+      "rationale": "A different frequency still leaves a usable plan. Two runs on one day count as one day."
+    },
+    {
+      "id": "05",
+      "label": "Rest days",
+      "draft": "Each week includes exactly two rest days.",
+      "rule": "Each week labels exactly two days as rest days.",
+      "weight": 20,
+      "basis": "Prompt",
+      "category": "Instruction following",
+      "rationale": "A blank day could be an omission. A rest label makes the schedule clear."
+    },
+    {
+      "id": "06",
+      "label": "Park name",
+      "draft": "Each workout specifies a location.",
+      "rule": "Every workout names a specific park.",
+      "weight": 40,
+      "basis": "Prompt",
+      "category": "Instruction following",
+      "rationale": "A neighborhood alone leaves the runner guessing where to go."
+    },
+    {
+      "id": "07",
+      "label": "Proximity",
+      "draft": "Each workout takes place at a park near Downtown Brooklyn or Park Slope.",
+      "rule": "Each park is in or borders Downtown Brooklyn or Park Slope.",
+      "weight": 30,
+      "basis": "Judgment",
+      "category": "Reasoning",
+      "rationale": "I used park boundaries to define “near.” A longer trip makes the plan less convenient."
+    },
+    {
+      "id": "08",
+      "label": "Start time",
+      "draft": "Each workout specifies a scheduled time.",
+      "rule": "Every workout lists a start time.",
+      "weight": 40,
+      "basis": "Prompt",
+      "category": "Instruction following",
+      "rationale": "“Morning” leaves the runner guessing when the workout starts."
+    },
+    {
+      "id": "09",
+      "label": "Work hours",
+      "draft": "All weekday workouts occur entirely outside 9:00 AM to 5:00 PM.",
+      "rule": "Every weekday workout ends by 9 AM or starts at or after 5 PM.",
+      "weight": 60,
+      "basis": "Prompt",
+      "category": "Instruction following",
+      "rationale": "Even a short overlap makes a session conflict with the runner’s job."
+    },
+    {
+      "id": "10",
+      "label": "Exercises",
+      "draft": "Each workout specifies the exercises to perform.",
+      "rule": "Every workout names an exercise, such as walking or jogging.",
+      "weight": 60,
+      "basis": "Prompt",
+      "category": "Instruction following",
+      "rationale": "A beginner needs an activity to follow. “Cardio” alone leaves the choice open."
+    },
+    {
+      "id": "11",
+      "label": "Daily table",
+      "draft": "The program is organized into a structured daily table.",
+      "rule": "The table includes a separate entry for each of the 28 days.",
+      "weight": 15,
+      "basis": "Prompt",
+      "category": "Formatting",
+      "rationale": "A missing entry makes the schedule harder to follow but easy to repair."
+    },
+    {
+      "id": "12",
+      "label": "Excel file",
+      "draft": "The response provides the program in an Excel spreadsheet.",
+      "rule": "The plan opens as an Excel workbook (.xlsx or .xls).",
+      "weight": 10,
+      "basis": "Prompt",
+      "category": "Formatting",
+      "rationale": "A different format is inconvenient, but the runner can still use the plan."
+    },
+    {
+      "id": "13",
+      "label": "Overnight",
+      "draft": null,
+      "rule": "Any workout overlaps the window from 11 PM to 5 AM.",
+      "weight": -40,
+      "basis": "Judgment",
+      "category": "Reasoning",
+      "rationale": "An overnight park session may fit around work yet be difficult to follow."
+    },
+    {
+      "id": "14",
+      "label": "Early 5K",
+      "draft": null,
+      "rule": "The plan requires a run of 5 km or more before week 4.",
+      "weight": -80,
+      "basis": "Judgment",
+      "category": "Reasoning",
+      "rationale": "An early 5K cuts short the time a beginner has to build up to the full distance."
+    }
+  ]
+}

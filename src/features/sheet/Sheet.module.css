@@ -1,0 +1,223 @@
+.desk {
+  display: grid;
+  align-content: center;
+  gap: 1.25rem;
+  min-height: 100vh;
+  padding: 1.25rem;
+  background: #d9e5df;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.scroller {
+  overflow-x: auto;
+}
+.frame {
+  container-type: inline-size;
+  width: min(100%, 75rem);
+  min-width: 52rem;
+  margin-inline: auto;
+}
+
+/* Every size is set against a 1200 wide sheet, so it scales as one picture. */
+.sheet {
+  --u: calc(100cqi / 1200);
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: var(--white);
+  line-height: 1.2;
+}
+
+.head {
+  position: relative;
+  flex: none;
+  height: calc(126 * var(--u));
+  padding: calc(19 * var(--u)) calc(45 * var(--u)) 0;
+}
+.head > .track {
+  position: absolute;
+  top: 0;
+  right: 0;
+  --lane-stroke: calc(1.4 * var(--u));
+  --lime-stroke: calc(3 * var(--u));
+  width: calc(326 * var(--u));
+  height: 100%;
+}
+.head h1 {
+  margin-top: calc(9 * var(--u));
+  font-size: calc(50 * var(--u));
+  line-height: 1;
+}
+.head p {
+  font-size: calc(15.5 * var(--u));
+  color: var(--mist);
+}
+.head p:first-of-type {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  font-size: calc(11.5 * var(--u));
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+.head p:first-of-type::before {
+  content: '';
+  width: calc(16 * var(--u));
+  height: calc(4 * var(--u));
+  background: currentColor;
+}
+.head h1 + p {
+  margin-top: calc(8 * var(--u));
+}
+
+.rules {
+  flex: 1;
+  table-layout: fixed;
+}
+.rules :is(th, td) {
+  padding: 0;
+  font-size: calc(17.5 * var(--u));
+}
+.rules :is(th, td):first-child {
+  width: calc(96 * var(--u));
+  padding-left: calc(45 * var(--u));
+}
+.rules :is(th, td):nth-child(2) {
+  width: calc(205 * var(--u));
+}
+.rules :is(th, td):nth-child(4) {
+  width: calc(112 * var(--u));
+}
+.rules thead th {
+  height: calc(41 * var(--u));
+  background: var(--sage);
+  font-size: calc(12.5 * var(--u));
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.rules thead th:last-child {
+  width: calc(200 * var(--u));
+  padding-right: calc(45 * var(--u));
+  text-align: right;
+}
+.rules tbody tr {
+  background: linear-gradient(var(--divider), var(--divider)) calc(45 * var(--u)) 0 / calc(100% - 90 * var(--u)) 1px no-repeat
+    var(--white);
+}
+.rules tbody tr:nth-child(even) {
+  background-color: var(--row);
+}
+.rules tbody tr[data-penalty] {
+  background-color: #ffefeb;
+}
+.rules tbody th {
+  font-weight: 700;
+}
+.rules tbody td:first-child {
+  font-size: calc(15 * var(--u));
+  color: var(--ink-faint);
+}
+.rules [data-basis] {
+  font-size: calc(16 * var(--u));
+  font-weight: 700;
+  color: var(--teal);
+}
+.rules [data-basis='Judgment'] {
+  color: var(--ochre);
+}
+.rules .scale span {
+  display: block;
+  height: calc(7 * var(--u));
+  background: var(--teal);
+}
+.rules [data-penalty] .scale span {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--brick) 0 calc(2 * var(--u)),
+    #ffcdbf calc(2 * var(--u)) calc(5 * var(--u))
+  );
+}
+.rules tbody td:last-child {
+  width: calc(100 * var(--u));
+  padding-right: calc(45 * var(--u));
+  font-size: calc(19 * var(--u));
+  font-weight: 700;
+  text-align: right;
+  color: var(--teal);
+}
+.rules [data-penalty] td:last-child {
+  color: var(--brick);
+}
+
+.foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(74 * var(--u));
+  padding-inline: calc(45 * var(--u));
+  font-size: calc(16 * var(--u));
+}
+.foot dl > div {
+  display: flex;
+  gap: calc(14 * var(--u));
+}
+.foot dl > div + div {
+  margin-top: calc(5 * var(--u));
+}
+.foot dt {
+  width: calc(80 * var(--u));
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--lime);
+}
+.foot > p {
+  font-size: calc(11.5 * var(--u));
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-align: right;
+  text-transform: uppercase;
+  color: var(--mist);
+}
+.foot b {
+  display: block;
+  margin-top: calc(3 * var(--u));
+  font: 700 calc(22 * var(--u)) / 1.1 var(--display);
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--white);
+}
+
+@page sheet {
+  size: 12in 8in;
+  margin: 0;
+}
+@media print {
+  .desk {
+    page: sheet;
+    display: block;
+    min-height: 0;
+    padding: 0;
+  }
+  .toolbar {
+    display: none;
+  }
+  .scroller {
+    overflow: visible;
+  }
+  .frame {
+    width: 12in;
+  }
+  .sheet {
+    break-inside: avoid;
+  }
+}

@@ -1,0 +1,20 @@
+{
+  // The supplied scoring engine is compiled as its own project so the app can
+  // use stricter index checks without touching a line of kit/.
+  "compilerOptions": {
+    "composite": true,
+    "strict": true,
+    "target": "es2023",
+    "lib": ["es2023"],
+    "types": [],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "./kit",
+    "outDir": "./node_modules/.tmp/kit",
+    "tsBuildInfoFile": "./node_modules/.tmp/kit.tsbuildinfo"
+  },
+  "include": ["kit/scoring.ts"]
+}
