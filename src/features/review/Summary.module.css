@@ -1,7 +1,8 @@
 .summary {
-  padding: 1.375rem 1.5rem 1.5rem;
-  border-radius: var(--radius);
-  scroll-margin-top: 1rem;
+  padding: 1.125rem 1.375rem 1.375rem;
+  border: 1px solid var(--green-line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
 }
 .summary > header {
   display: flex;
@@ -27,19 +28,21 @@
 
 .figure {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 0.625rem;
-  margin-block: 1.25rem 1.125rem;
+  margin-block: 1.125rem 1rem;
 }
 .net {
-  font-size: 4.75rem;
+  font-size: 4.5rem;
   font-weight: 700;
-  line-height: 0.8;
+  line-height: 0.86;
   letter-spacing: -0.045em;
 }
 .of {
   font: 500 1.1875rem/1 var(--display);
   color: var(--mist-soft);
+  white-space: nowrap;
 }
 .range {
   margin-top: 0.875rem;
@@ -52,8 +55,8 @@
 }
 
 .facts {
-  display: grid;
-  grid-template-columns: repeat(4, auto);
+  display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.75rem;
   margin-top: 1rem;
@@ -78,6 +81,7 @@
 }
 .files > * {
   padding-inline: 0.5rem;
+  white-space: normal;
 }
 .open {
   position: relative;
@@ -85,17 +89,19 @@
   align-items: center;
   justify-content: center;
   min-height: 2.75rem;
-  border: 1px solid var(--lane);
+  border: 1px solid var(--control);
   border-radius: var(--radius);
   font-size: var(--text-sm);
   font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
   transition:
     background-color var(--quick) var(--ease),
     border-color var(--quick) var(--ease);
 }
 .open:hover {
-  border-color: var(--lime);
-  background: var(--green-raised);
+  border-color: var(--control-active);
+  background: var(--control-hover);
 }
 .open:focus-within {
   outline: 3px solid var(--focus);
@@ -126,8 +132,3 @@
   margin-top: 1.5rem;
 }
 
-@media (max-width: 21.99rem) {
-  .facts {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}

@@ -13,8 +13,8 @@ describe('scenario input', () => {
   it.each(['', '0', '1441', '-5', '30.5', '1e2', 'abc', ' 30'])('refuses a length of "%s"', (minutes) => {
     const { example, errors } = readInput({ ...toInput(STARTING_EXAMPLE), minutes })
     expect(example).toBeNull()
-    expect(errors.minutes).toBeTruthy()
-    expect(errors.start).toBeNull()
+    expect(errors.minutes).toBe(true)
+    expect(errors.start).toBe(false)
   })
 
   it.each(['', '24:00', '9:00', '08:60', '08:45:00'])('refuses a start of "%s"', (start) => {

@@ -1,5 +1,5 @@
 import { evaluate, type Review, type Status } from '../../kit/scoring.ts'
-import { formatScore, isPenalty, ruleById, RULES } from '../domain/rubric.ts'
+import { isPenalty, type RuleId, RULES } from '../domain/rubric.ts'
 import { begin, current, type History, record, travel } from './history.ts'
 
 export type Slot = 'A' | 'B'
@@ -14,9 +14,9 @@ const BLANK: Entry = { status: 'unreviewed', note: '' }
 const NO_REVIEWS: Reviews = { A: {}, B: {} }
 
 export type Change =
-  | { type: 'decide'; slot: Slot; id: string; status: Status }
+  | { type: 'decide'; slot: Slot; id: RuleId; status: Status }
   /** `edit` groups keystrokes from one visit to a note into a single step. */
-  | { type: 'note'; slot: Slot; id: string; note: string; edit: string }
+  | { type: 'note'; slot: Slot; id: RuleId; note: string; edit: string }
   | { type: 'reset'; slot: Slot }
   | { type: 'load'; slot: Slot; entries: Entries }
 
@@ -31,14 +31,6 @@ export const entryFor = (entries: Entries, id: string): Entry => entries[id] ?? 
 /** Status choices for a rule, in display order. */
 export const choicesFor = (rule: { weight: number }): readonly Status[] =>
   isPenalty(rule) ? ['clear', 'triggered', 'unreviewed'] : ['met', 'missed', 'unreviewed']
-
-export const STATUS_LABELS: Record<Status, string> = {
-  met: 'Met',
-  missed: 'Missed',
-  clear: 'Clear',
-  triggered: 'Triggered',
-  unreviewed: 'Unreviewed',
-}
 
 /** Keeps only what the scoring engine needs. Notes never reach it. */
 export const toReview = (entries: Entries): Review =>
@@ -106,22 +98,4 @@ export function reduceWorkspace(state: Workspace, action: WorkspaceAction): Work
       ? (previous: Change) => previous.type === 'note' && previous.edit === action.edit
       : undefined
   return { ...state, history: record(state.history, after, action, sameEdit) }
-}
-
-/** Log line for a change, such as "09 Work hours: Missed". */
-export function describeChange(change: Change): string {
-  switch (change.type) {
-    case 'decide':
-      return `${change.id} ${ruleById(change.id).label}: ${STATUS_LABELS[change.status]}`
-    case 'note':
-      return change.note ? `${change.id} ${ruleById(change.id).label}: evidence noted` : `${change.id} evidence cleared`
-    case 'reset':
-      return 'Review reset'
-    case 'load':
-      return 'Review file loaded'
-  }
-}
-
-export function describeRange(score: { low: number; high: number }): string {
-  return score.low === score.high ? formatScore(score.low) : `${formatScore(score.low)} to ${formatScore(score.high)}`
 }

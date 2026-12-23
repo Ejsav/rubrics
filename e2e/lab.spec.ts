@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import type { Locator } from '@playwright/test'
-import { expect, lab, test } from './helpers.ts'
+import { expect, lab, MONDAY, openCloser, SATURDAY, sizeOfPng, test } from './helpers.ts'
 
 /** The bar's place on screen once it has stopped moving. */
 async function settledBox(bar: Locator) {
@@ -15,22 +15,23 @@ test('the first screen answers the question', async ({ page }, info) => {
   await page.goto('')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('What changes when a run starts at 8:45 AM?')
   await expect(lab(page).net).toHaveText('485')
-  await expect(lab(page).day('Monday')).toBeChecked()
+  await expect(lab(page).day(MONDAY)).toBeChecked()
+  await expect(page.getByText('The run bumps into work time.')).toBeVisible()
   await expect(page.getByText('15 minutes of this run fall inside Monday’s work hours.')).toBeVisible()
   await expect(lab(page).bench.getByText('Illustrative scenario')).toBeVisible()
 
   if (info.project.name !== 'desktop') return
-  for (const item of [page.getByRole('heading', { level: 1 }), lab(page).day('Monday'), lab(page).net, lab(page).start])
+  for (const item of [page.getByRole('heading', { level: 1 }), lab(page).day(MONDAY), lab(page).net, lab(page).start])
     await expect(item).toBeInViewport()
 })
 
 test('the same run scores 485 on Monday and 545 on Saturday', async ({ page }) => {
   await page.goto('')
   const { net, day, bench } = lab(page)
-  await day('Saturday').check()
+  await day(SATURDAY).check()
   await expect(net).toHaveText('545')
   await expect(bench.getByText('Saturday has no work hours to run into.')).toBeVisible()
-  await day('Monday').check()
+  await day(MONDAY).check()
   await expect(net).toHaveText('485')
 })
 
@@ -70,6 +71,8 @@ test('presets cover overnight, both penalties and midnight', async ({ page }) =>
   await bench.getByRole('button', { name: 'Both penalties' }).click()
   await expect(net).toHaveText('425')
 
+  await bench.getByRole('link', { name: 'All 11 tricky runs' }).click()
+  await expect(page.locator('#cases').getByRole('listitem').filter({ has: page.getByRole('heading') })).toHaveCount(11)
   await page.getByRole('button', { name: 'Load Sunday into Monday' }).click()
   await expect(bench).toBeFocused()
   await expect(bench).toBeInViewport()
@@ -79,10 +82,14 @@ test('presets cover overnight, both penalties and midnight', async ({ page }) =>
 test('invalid input removes the score instead of leaving an old one', async ({ page }) => {
   await page.goto('')
   const { net, length, start, bench } = lab(page)
+  // The race beside the title draws a light for each rule. Without a score there is nothing to race for.
+  const lights = page.locator('#lab header svg g')
+  await expect(lights).not.toHaveCount(0)
   for (const bad of ['', '0', '1441', '12.5']) {
     await length.fill(bad)
     await expect(bench.getByText('No score', { exact: true })).toBeVisible()
     await expect(net).toHaveCount(0)
+    await expect(lights).toHaveCount(0)
     await expect(length).toHaveAccessibleDescription('Enter whole minutes from 1 to 1,440.')
     await expect(page.getByRole('button', { name: 'Copy link' })).toBeDisabled()
     await expect(page.getByRole('button', { name: 'Export slide' })).toBeDisabled()
@@ -108,7 +115,7 @@ test('the timeline works with a pointer and with the keyboard', async ({ page })
   await page.keyboard.press('Shift+ArrowLeft')
   await expect(start).toHaveValue('08:30')
   await expect(net).toHaveText('545')
-  await expect(bar).toHaveAttribute('aria-valuetext', '8:30 AM, Monday')
+  await expect(bar).toHaveAttribute('aria-valuetext', /^8:30\sAM, Monday$/)
   await end.focus()
   await page.keyboard.press('ArrowRight')
   await expect(length).toHaveValue('31')
@@ -147,10 +154,44 @@ test('a finger can drag the run without scrolling the page', async ({ page, hasT
 
 test('the suggested fix and the week view both move the run', async ({ page }) => {
   await page.goto('')
-  const { net, start } = lab(page)
+  const { net, start, anyDay } = lab(page)
   await page.getByRole('button', { name: 'Move it there' }).click()
   await expect(start).toHaveValue('08:30')
   await expect(net).toHaveText('545')
+
+  await openCloser(page, 'week')
+  await expect(page.locator('#week')).toContainText('4,812 of 10,080 start minutes fit')
+  const lanes = page.getByTestId('week-lanes')
+  await lanes.scrollIntoViewIfNeeded()
+  const box = await lanes.boundingBox()
+  if (!box) throw new Error('The week has no lanes.')
+  // Wednesday is the third lane, and noon is halfway along it.
+  await lanes.click({ position: { x: box.width / 2, y: (box.height * 2.5) / 7 } })
+  await expect(anyDay).toHaveValue('2')
+  await expect(start).toHaveValue('12:00')
+  await expect(net).toHaveText('485')
+})
+
+test('the points add up rule by rule', async ({ page }) => {
+  await page.goto('')
+  await openCloser(page, 'points')
+  const points = await page.locator('#points tbody tr td:last-child').allTextContents()
+  expect(points).toHaveLength(14)
+  const sum = points.reduce((total, cell) => total + Number.parseInt(cell.replace('−', '-')), 0)
+  expect(sum).toBe(485)
+  await expect(page.locator('#points tfoot')).toContainText('485 of 545')
+})
+
+test('every rule has a light, and the light leads to the rule', async ({ page }) => {
+  await page.goto('')
+  const { bench, day } = lab(page)
+  await expect(bench.getByRole('link', { name: /^\d\d .+: (Met|Clear), / })).toHaveCount(13)
+  await expect(bench.getByText('13 of 14 are OK')).toBeVisible()
+  await bench.getByRole('link', { name: '09 Work hours: Missed, 0 of 60' }).click()
+  await expect(page.getByRole('button', { name: 'Details for rule 09' })).toBeFocused()
+  await day(SATURDAY).check()
+  await expect(bench.getByText('14 of 14 are OK')).toBeVisible()
+  await expect(bench.getByText('The run fits. It loses no points.')).toBeVisible()
 })
 
 test('a copied link holds the four settings and opens the same run', async ({ page, context }) => {
@@ -179,7 +220,7 @@ test('a broken link falls back to the starting example and says so', async ({ pa
   await page.goto('?day=9&start=0845&min=30&early5k=0')
   await expect(page.getByRole('alert')).toContainText('That link had settings this page could not read')
   await expect(lab(page).net).toHaveText('485')
-  await lab(page).day('Saturday').check()
+  await lab(page).day(SATURDAY).check()
   await expect(page.getByRole('alert')).toHaveCount(0)
 })
 
@@ -196,9 +237,7 @@ test('slides export at the size they promise', async ({ page }) => {
     await dialog.getByRole('radio', { name }).check()
     const [file] = await Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: 'Download PNG' }).click()])
     expect(file.suggestedFilename()).toBe(`5k-rubric-monday-0845-30min-${width}x${height}.png`)
-    const png = await readFile(await file.path())
-    // Width and height sit at fixed offsets in every PNG header.
-    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([width, height])
+    expect(sizeOfPng(await readFile(await file.path()))).toEqual([width, height])
   }
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)

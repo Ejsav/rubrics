@@ -1,41 +1,40 @@
 .review {
-  padding-block: var(--section);
-  border-top: 1px solid var(--divider);
-  background: var(--paper);
+  padding-top: var(--section);
 }
-.intro {
-  display: grid;
-  gap: 1rem;
-  margin-bottom: clamp(1.75rem, 3vw, 2.75rem);
-}
-.intro h2 {
-  font-size: var(--text-h2);
-}
-.intro p:not(:global(.eyebrow)) {
-  max-width: 44rem;
-  font-size: var(--text-lg);
-  line-height: 1.45;
-  color: var(--ink-soft);
-}
-
 .workspace {
   display: grid;
-  gap: 2rem;
+  gap: 1.5rem;
 }
+.card {
+  min-width: 0;
+}
+
 .bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.875rem 2rem;
-  padding-bottom: 1.125rem;
-  border-bottom: 2px solid var(--green);
+  display: grid;
+  gap: 1rem 2rem;
+  padding: clamp(1rem, 2.5vw, 1.5rem) clamp(1rem, 2.5vw, 1.75rem);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--sage);
+}
+.slots {
+  justify-self: start;
 }
 .slots :global(.figures) {
   font-weight: 500;
 }
+.help {
+  display: grid;
+  gap: 0.125rem;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.rows {
+  container: rows / inline-size;
+}
 .keys {
   display: none;
+  padding: 1rem clamp(1rem, 2.5vw, 1.75rem) 1.125rem;
   font-size: var(--text-xs);
   color: var(--ink-soft);
 }
@@ -51,13 +50,12 @@
   color: var(--ink);
 }
 
-.rows {
-  container: rows / inline-size;
-}
 .side {
   display: grid;
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
   align-content: start;
+  min-width: 0;
 }
 
 /* Phones keep the score in view while the list scrolls. */
@@ -69,13 +67,14 @@
   align-items: center;
   gap: 1rem;
   min-height: 3.25rem;
-  margin-inline: calc(-1 * var(--gutter));
-  padding: 0.5rem var(--gutter);
+  padding: 0.5rem 1rem;
+  border-top: 1px solid var(--green-line);
+  background: var(--panel);
   font-size: var(--text-sm);
   font-weight: 600;
   text-decoration: none;
 }
-.dock span:first-child {
+.dock > span:first-child {
   margin-right: auto;
 }
 .dock b {
@@ -85,10 +84,11 @@
 
 @media (max-width: 47.99rem) {
   .slots {
-    width: 100%;
+    justify-self: stretch;
   }
   .slots label {
     flex: 1;
+    padding-inline: 0.5rem;
   }
 }
 @media (hover: hover) and (min-width: 48rem) {
@@ -96,14 +96,22 @@
     display: block;
   }
 }
+@media (min-width: 48rem) {
+  .bar {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .slots {
+    justify-self: start;
+  }
+}
 @media (min-width: 64rem) {
   .workspace {
-    grid-template-columns: minmax(0, 1fr) 22.5rem;
-    gap: clamp(2.5rem, 5vw, 4.5rem);
+    grid-template-columns: minmax(0, 1fr) 21.5rem;
   }
   .side {
     position: sticky;
-    top: 1.5rem;
+    top: calc(var(--header) + 1rem);
     align-self: start;
   }
   .dock {

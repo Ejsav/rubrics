@@ -1,0 +1,119 @@
+.menu {
+  display: flex;
+  align-items: center;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem 0.875rem;
+  border: 1px solid var(--lane);
+  border-radius: 1.375rem;
+  background: none;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition:
+    border-color var(--quick) var(--ease),
+    background-color var(--quick) var(--ease);
+}
+.button:hover {
+  border-color: var(--lime);
+  background: var(--green-raised);
+}
+.button svg {
+  color: var(--lime);
+}
+
+.popover {
+  position: fixed;
+  inset: calc(var(--header) + 0.5rem) max(var(--gutter), calc((100vw - var(--page)) / 2)) auto auto;
+  width: min(18rem, 100vw - 2 * var(--gutter));
+  margin: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--lane);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: 0 1.25rem 3rem rgb(3 20 20 / 0.55);
+}
+.popover:popover-open {
+  animation: drop 220ms var(--ease);
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .popover:popover-open {
+    animation: none;
+  }
+}
+
+.list a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+  line-height: 1.3;
+  text-decoration: none;
+}
+.list a:hover {
+  background: var(--green-zone);
+}
+.list a:focus-visible {
+  outline-offset: -3px;
+}
+.list b {
+  font-weight: 600;
+}
+.list a > span {
+  grid-row: 2;
+  font-size: var(--text-xs);
+  color: var(--mist-soft);
+}
+.check {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  visibility: hidden;
+  color: var(--lime);
+}
+.list [aria-current] .check {
+  visibility: visible;
+}
+
+/* The same links in the footer sit side by side. */
+:global(footer) .list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+:global(footer) .list a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  padding: 0;
+}
+:global(footer) .list a:hover {
+  background: none;
+  color: var(--lime);
+}
+:global(footer) .list b {
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--lane);
+  text-underline-offset: 0.3em;
+}
+:global(footer) .list [aria-current] b {
+  font-weight: 700;
+  text-decoration-color: var(--lime);
+}
+:global(footer) .list a > span,
+:global(footer) .list .check {
+  display: none;
+}

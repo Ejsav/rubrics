@@ -24,6 +24,8 @@ export default tseslint.config(
     files: ['src/**/*.tsx'],
     extends: [reactHooks.configs.flat.recommended, jsxA11y.flatConfigs.recommended],
     rules: {
+      // Text that is not alone has an element of its own, which puts it one level deeper. See i18n/rich.tsx.
+      'jsx-a11y/label-has-associated-control': ['error', { depth: 3 }],
       // Tables that change `display` have to state their roles. See RuleTable.tsx.
       'jsx-a11y/no-redundant-roles': [
         'error',

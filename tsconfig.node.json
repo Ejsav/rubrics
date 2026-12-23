@@ -17,5 +17,6 @@
     "noUnusedParameters": true,
     "tsBuildInfoFile": "./node_modules/.tmp/node.tsbuildinfo"
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "e2e"]
+  "include": ["vite.config.ts", "playwright.config.ts", "e2e"],
+  "references": [{ "path": "./tsconfig.kit.json" }]
 }

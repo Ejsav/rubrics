@@ -17,6 +17,29 @@
   font-display: swap;
 }
 
+/* Only the Hindi page asks for these, and the range keeps them away from Latin letters and digits. */
+@font-face {
+  font-family: 'Poppins Devanagari';
+  src: url('../assets/fonts/poppins-devanagari-400.woff2') format('woff2');
+  font-weight: 100 500;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF;
+}
+@font-face {
+  font-family: 'Poppins Devanagari';
+  src: url('../assets/fonts/poppins-devanagari-600.woff2') format('woff2');
+  font-weight: 600 900;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF;
+}
+/* Chinese shares its quotes and dashes with English, but draws them a full character wide. */
+@font-face {
+  font-family: 'Han Punctuation';
+  src: local('PingFang SC'), local('PingFangSC-Regular'), local('Microsoft YaHei'), local('Noto Sans SC'),
+    local('Noto Sans CJK SC'), local('Source Han Sans SC');
+  unicode-range: U+00B7, U+2014, U+2018-2019, U+201C-201D, U+2026;
+}
+
 /* Local fallbacks resized to the web fonts, so text does not move when they arrive. */
 @font-face {
   font-family: 'Space Grotesk Fallback';
@@ -47,6 +70,8 @@
   --mist-soft: #a9c6bc;
   --lime: #c3f566;
   --salmon: #ffbaa8;
+  --green-deep: #051f20;
+  --panel: #0b3332;
 
   /* Light pages */
   --paper: #fdfcf8;
@@ -75,18 +100,54 @@
   --text-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
   --text-h3: clamp(1.3125rem, 1.2rem + 0.5vw, 1.625rem);
   --text-h2: clamp(1.9375rem, 1.35rem + 2.4vw, 3.25rem);
-  --text-h1: clamp(2.25rem, 1.2rem + 4.1vw, 4.5rem);
+  --text-h1: clamp(2.125rem, 1.25rem + 3.6vw, 4.25rem);
+
+  /* Headlines sit tight in Latin script. Hindi needs room above the line, and neither it nor Chinese is ever spaced out. */
+  --tight: 1.04;
+  --track: -0.02em;
+  --spaced: 0.12em;
+
+  /* Height of the bar that stays in view, for everything that has to stop below it */
+  --header: 3.5rem;
 
   --gutter: clamp(1rem, 4vw, 3rem);
   --page: 80rem;
-  --section: clamp(4rem, 2.5rem + 6vw, 8rem);
+  --section: clamp(4rem, 2.5rem + 5vw, 7.5rem);
   --radius: 3px;
+  --radius-lg: 8px;
 
   --quick: 160ms;
   --move: 420ms;
   --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
 }
 
+:root:lang(hi) {
+  --display: 'Poppins Devanagari', 'Space Grotesk', 'Space Grotesk Fallback', 'Kohinoor Devanagari', 'Nirmala UI',
+    'Noto Sans Devanagari', sans-serif;
+  --body: 'Poppins Devanagari', 'DM Sans', 'DM Sans Fallback', 'Kohinoor Devanagari', 'Nirmala UI', 'Noto Sans Devanagari',
+    sans-serif;
+  --tight: 1.32;
+  --track: 0em;
+  --spaced: 0em;
+  --text-h1: clamp(1.9375rem, 1.2rem + 3vw, 3.5rem);
+  --text-h2: clamp(1.75rem, 1.25rem + 2vw, 2.75rem);
+}
+:root:lang(zh) {
+  --display: 'Han Punctuation', 'Space Grotesk', 'Space Grotesk Fallback', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+  --body: 'Han Punctuation', 'DM Sans', 'DM Sans Fallback', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+  --tight: 1.2;
+  --track: 0em;
+  --spaced: 0.06em;
+  --text-h1: clamp(1.8125rem, 1.05rem + 3.6vw, 4rem);
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --header: 4rem;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   :root {
     --quick: 0ms;

@@ -1,46 +1,48 @@
 import { formatPoints, isPenalty, RULES, TOTALS } from '../../domain/rubric.ts'
+import { fileName } from '../../exports/download.ts'
+import { useLanguage } from '../../i18n/language.tsx'
+import { homeFrom } from '../../i18n/locale.ts'
 import { Button, LinkButton } from '../../ui/Button.tsx'
-import { tie } from '../../ui/text.ts'
-import { CORNER } from '../masthead/track.ts'
-import { Track } from '../masthead/TrackCurve.tsx'
+import { Track } from '../track/Track.tsx'
 import styles from './Sheet.module.css'
-
-const SHEET_IMAGE = `${import.meta.env.BASE_URL}5k-rubric-sheet-2400x1600.png`
 
 const heaviest = Math.max(...RULES.map((rule) => Math.abs(rule.weight)))
 
 /** The finished rubric on one page, for printing and for the 2400 × 1600 image. */
 export default function Sheet() {
+  const { locale, text } = useLanguage()
+  const { sheet, basis, rules, compare } = text
+  const image = fileName('5k-rubric-sheet-2400x1600', 'png', locale)
   return (
     <main className={styles.desk}>
-      <nav className={styles.toolbar} aria-label="Sheet actions">
-        <LinkButton href="./#compare">Back to the lab</LinkButton>
-        <LinkButton href={SHEET_IMAGE} download>
-          Download PNG, 2400 × 1600
+      <nav className={styles.toolbar} aria-label={sheet.actions}>
+        <LinkButton href="./#compare">{sheet.back}</LinkButton>
+        <LinkButton href={`${homeFrom(locale)}${image}`} download={image}>
+          {sheet.png}
         </LinkButton>
-        <Button onClick={() => window.print()}>Print or save PDF</Button>
+        <Button onClick={() => window.print()}>{compare.print}</Button>
       </nav>
 
       {/* Scrolls sideways on narrow screens, so it needs to be reachable by keyboard. */}
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
-      <div className={styles.scroller} role="region" aria-label="One-page rubric" tabIndex={0}>
+      <div className={styles.scroller} role="region" aria-label={sheet.region} tabIndex={0}>
         <div className={styles.frame}>
           <article id="sheet" className={styles.sheet}>
             <header className={`dark ${styles.head}`}>
-              <Track shape={CORNER} progress={0.46} dot={11} className={styles.track} />
-              <p>AI evaluation / Revised rubric</p>
-              <h1>Beginner 5K training rubric</h1>
-              <p>Score each row once. Award points for verified checks and subtract penalties only when triggered.</p>
+              <Track className={styles.track} />
+              <p>{sheet.label}</p>
+              <h1>{sheet.title}</h1>
+              <p>{sheet.intro}</p>
             </header>
             <table className={styles.rules}>
               <thead>
                 <tr>
-                  <th scope="col">No.</th>
-                  <th scope="col">Check</th>
-                  <th scope="col">Scoring rule</th>
-                  <th scope="col">Basis</th>
+                  <th scope="col">{sheet.number}</th>
+                  <th scope="col">{sheet.check}</th>
+                  <th scope="col">{sheet.rule}</th>
+                  <th scope="col">{sheet.basis}</th>
                   <th scope="col" colSpan={2}>
-                    Points
+                    {sheet.points}
                   </th>
                 </tr>
               </thead>
@@ -48,9 +50,9 @@ export default function Sheet() {
                 {RULES.map((rule) => (
                   <tr key={rule.id} data-penalty={isPenalty(rule) || undefined}>
                     <td className="id">{rule.id}</td>
-                    <th scope="row">{rule.label}</th>
-                    <td>{tie(rule.rule)}</td>
-                    <td data-basis={rule.basis}>{rule.basis}</td>
+                    <th scope="row">{rules[rule.id].label}</th>
+                    <td>{rules[rule.id].rule}</td>
+                    <td data-basis={rule.basis}>{basis[rule.basis]}</td>
                     <td className={styles.scale} aria-hidden="true">
                       <span style={{ width: `${(Math.abs(rule.weight) / heaviest) * 100}%` }} />
                     </td>
@@ -62,16 +64,16 @@ export default function Sheet() {
             <footer className={`dark ${styles.foot}`}>
               <dl>
                 <div>
-                  <dt>Prompt</dt>
-                  <dd>A requirement the runner stated.</dd>
+                  <dt>{basis.Prompt}</dt>
+                  <dd>{compare.promptText}</dd>
                 </div>
                 <div>
-                  <dt>Judgment</dt>
-                  <dd>A scoring choice I made to interpret the request.</dd>
+                  <dt>{basis.Judgment}</dt>
+                  <dd>{sheet.judgmentText}</dd>
                 </div>
               </dl>
               <p>
-                Maximum score <b>{TOTALS.available} points</b>
+                <span>{sheet.maximum}</span> <b>{sheet.total(TOTALS.available)}</b>
               </p>
             </footer>
           </article>

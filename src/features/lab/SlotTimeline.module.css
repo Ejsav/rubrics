@@ -3,7 +3,12 @@
   --bar-height: 3.25rem;
   /* Space kept between labels and the ends of the axis */
   --inset: 0rem;
+  /* One light crosses the run, then everything it set off follows. */
+  --scan: 500ms;
   user-select: none;
+}
+.timeline[data-pace='quick'] {
+  --scan: 0ms;
 }
 
 .days {
@@ -12,7 +17,7 @@
 }
 .day {
   /* A little more than any weekday name needs, so the last one stops short of the edge */
-  --room: calc(var(--letters) * 0.62em);
+  --room: calc(var(--letters) * var(--letter, 0.62em));
   position: absolute;
   bottom: 0.375rem;
   left: clamp(var(--inset), var(--at), 100% - var(--inset) - var(--room));
@@ -20,12 +25,27 @@
   white-space: nowrap;
   transition: left var(--move) var(--ease);
 }
+.day:lang(zh) {
+  --letter: 1.05em;
+}
+.short {
+  display: none;
+}
 
+/* Labels compare their own width with the axis: 1cqi is one percent of it. */
 .plot {
   position: relative;
+  container-type: inline-size;
   height: 12.25rem;
   border-top: 1px solid var(--lane);
   overflow: hidden;
+}
+/* Centered on its mark, or as close as it gets without being cut. */
+.tick span,
+.bracket p {
+  --from-left: calc(var(--at) * 1cqi - var(--inset) / 2);
+  --from-right: calc((100 - var(--at)) * 1cqi - var(--inset) / 2);
+  transform: translateX(clamp(-1 * var(--from-left), -50%, var(--from-right) - 100%));
 }
 
 /* Shaded windows */
@@ -41,7 +61,7 @@
     background-color var(--move) var(--ease);
 }
 .zone[data-kind='night'] {
-  --ground: #051f20;
+  --ground: var(--green-deep);
 }
 .zone[data-on='false'] {
   --ground: var(--green);
@@ -52,7 +72,8 @@
   inset: 0.625rem 0.75rem auto;
   display: flex;
   flex-wrap: wrap;
-  height: 2.375rem;
+  /* Two lines, with room for the vowel signs Hindi writes below a letter */
+  height: 2.75rem;
   overflow: hidden;
   font-size: var(--text-xs);
   line-height: 1.35;
@@ -85,6 +106,7 @@
   position: absolute;
   top: 0;
   bottom: 1.75rem;
+  left: calc(var(--at) * 1%);
   border-left: 1px solid rgb(144 191 163 / 0.16);
   transition: left var(--move) var(--ease);
 }
@@ -101,25 +123,24 @@
     var(--lane-bright) 0
   );
 }
+/*
+ * A time that would come too close to the next one is clipped away entirely, in any language and at any width.
+ * It needs its own width, almost as much again in case a longer time was pushed in from the edge, and a gap.
+ */
 .tick span {
+  --needs: calc(185% + var(--inset) / 2 + 0.5rem);
   position: absolute;
   top: calc(100% + 0.5rem);
   left: 0;
-  transform: translateX(-50%);
+  clip-path: inset(-0.5em calc((var(--needs) - var(--room) * 1cqi) * 100) -0.5em -0.5em);
   font: 500 var(--text-xs) / 1 var(--display);
   font-variant-numeric: tabular-nums;
   color: var(--mist-soft);
   white-space: nowrap;
 }
-.tick[data-edge='left'] span {
-  transform: translateX(calc(var(--inset) / 2));
-}
 /* A line on the very last pixel would otherwise fall outside the plot. */
-.tick[data-edge='right'] {
+.tick[data-last] {
   margin-left: -2px;
-}
-.tick[data-edge='right'] span {
-  transform: translateX(calc(-100% - var(--inset) / 2));
 }
 
 /* The run */
@@ -155,21 +176,20 @@
   overflow: hidden;
   pointer-events: none;
 }
-/* Shown only when the clear part of the run has room for it. */
+/* Clipped away when the clear part of the run is too short for it. */
 .length span {
   position: absolute;
-  inset: 0;
-  display: none;
+  inset-block: 0;
+  display: flex;
   align-items: center;
-  padding-left: 0.75rem;
+  padding-inline: 0.5rem 0.25rem;
+  clip-path: inset(0 calc((100% - 100cqi) * 100) 0 0);
   font: 700 0.9375rem/1 var(--display);
   color: var(--ink);
   white-space: nowrap;
 }
-@container (min-width: 4.25rem) {
-  .length span {
-    display: flex;
-  }
+.length:lang(hi) span {
+  font-size: 0.875rem;
 }
 .conflict {
   position: absolute;
@@ -179,11 +199,27 @@
   border: 2px solid var(--salmon);
   border-radius: var(--radius);
   background: var(--green);
-  animation: appear var(--move) var(--ease);
 }
 .conflict svg {
   position: absolute;
   inset: 0;
+}
+
+/* A light runs along the workout from start to end. */
+.scan {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  pointer-events: none;
+}
+.scan::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-right: 3px solid var(--white);
+  background: linear-gradient(90deg, transparent calc(100% - 7rem), rgb(255 255 255 / 0.75));
+  transform: translateX(-100%);
 }
 .end {
   position: absolute;
@@ -229,6 +265,23 @@
 .until {
   padding-left: 0.875rem;
 }
+/* Phones, and laptops where the timeline shares its row with the rules and the score. */
+@container (max-width: 30rem) {
+  .time {
+    font-size: 0.875rem;
+  }
+  .from {
+    padding-right: 0.5rem;
+  }
+  .until {
+    padding-left: 0.6875rem;
+  }
+}
+@container (max-width: 21.99rem) {
+  .time {
+    font-size: 0.75rem;
+  }
+}
 
 /* Exact size of a conflict, measured under the run */
 .bracket {
@@ -240,36 +293,54 @@
   transition:
     left var(--move) var(--ease),
     width var(--move) var(--ease);
-  animation: appear var(--move) var(--ease);
 }
+/*
+ * Without room for all the words, they shrink to nothing and only the length in bold stays, then not even that.
+ * The reason beside the timeline says the rest.
+ */
 .bracket p {
+  --size: var(--text-sm);
+  --letter: calc(var(--size) * 0.53);
   position: absolute;
   top: 0.75rem;
   left: 50%;
-  transform: translateX(-50%);
-  font-size: var(--text-sm);
+  font-size: clamp(0px, (var(--room) * 1cqi - var(--letter)) * 1000, var(--size));
   line-height: 1.2;
   color: var(--salmon);
   white-space: nowrap;
 }
-.bracket[data-crowded] span {
-  display: none;
+.bracket b {
+  font-size: clamp(0px, (var(--room-short) * 1cqi - var(--letter)) * 1000, var(--size));
+  line-height: 1.2;
 }
 .bracket[data-kind='night'] p {
   text-shadow:
-    0 0 2px #051f20,
-    0 0 3px #051f20,
-    0 0 4px #051f20,
-    0 0 5px #051f20;
+    0 0 2px var(--green-deep),
+    0 0 3px var(--green-deep),
+    0 0 4px var(--green-deep),
+    0 0 5px var(--green-deep);
 }
-.bracket p[data-edge='left'] {
-  left: 0;
-  transform: none;
+@media (prefers-reduced-motion: no-preference) {
+  .timeline[data-pace='full'] .scan::before {
+    animation: scan var(--scan) 120ms cubic-bezier(0.45, 0.1, 0.6, 1);
+  }
+  .conflict,
+  .bracket {
+    animation: appear 260ms calc(120ms + var(--reach) * var(--scan)) var(--ease) backwards;
+  }
+  .timeline[data-dragging] :is(.conflict, .bracket),
+  .timeline[data-pace='quick'] :is(.conflict, .bracket) {
+    animation: none;
+  }
 }
-.bracket p[data-edge='right'] {
-  left: auto;
-  right: 0;
-  transform: none;
+@keyframes scan {
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(0);
+  }
 }
 @keyframes appear {
   from {
@@ -282,6 +353,10 @@
   font-size: var(--text-xs);
   line-height: 1.4;
   color: var(--mist-soft);
+}
+.timeline:not(:has([role='slider']:focus-visible)) .hint > :last-child,
+.timeline:has([role='slider']:focus-visible) .hint > :first-child {
+  display: none;
 }
 
 .timeline[data-dragging] :is(.bar, .end, .time, .bracket, .zone, .tick) {
@@ -300,39 +375,20 @@
     margin-inline: var(--gutter);
   }
   .days[data-pair] .day {
-    --room: 2.25em;
+    --room: calc(var(--short-letters) * var(--letter, 0.75em));
   }
-  .days[data-pair] .day span,
-  .ticks[data-tight] .tick[data-edge] span,
-  .bracket[data-shared] span {
+  .days[data-pair] .short {
+    display: inline;
+  }
+  .days[data-pair] .full {
     display: none;
   }
   .zoneLabel {
     inset-inline: 0.5rem 0.25rem;
   }
-  .time {
-    font-size: 0.875rem;
-  }
-  .from {
-    padding-right: 0.5rem;
-  }
-  .until {
-    padding-left: 0.6875rem;
-  }
 }
 @media (max-width: 21.99rem) {
-  .tick[data-edge] span {
-    display: none;
-  }
-  .time {
-    font-size: 0.75rem;
-  }
   .bracket p {
-    font-size: var(--text-xs);
-  }
-}
-@media (hover: none) {
-  .hint span {
-    display: none;
+    --size: var(--text-xs);
   }
 }

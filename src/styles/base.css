@@ -8,7 +8,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   background: var(--green);
-  scroll-padding-top: 1.5rem;
+  scroll-padding-top: calc(var(--header) + 1.25rem);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -23,7 +23,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--green);
   color: var(--ink);
   font: 400 var(--text-md) / 1.5 var(--body);
   -webkit-font-smoothing: antialiased;
@@ -53,12 +53,22 @@ h2,
 h3 {
   font-family: var(--display);
   font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.04;
+  letter-spacing: var(--track);
+  line-height: var(--tight);
   text-wrap: balance;
 }
+/* Chinese can break between any two characters. Large lines wait for a comma or a stop, so words stay whole. */
+:is(h1, .phrases):lang(zh) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
 
-p {
+p,
+li,
+dt,
+dd,
+th,
+td {
   text-wrap: pretty;
 }
 
@@ -117,13 +127,9 @@ svg {
 }
 
 :focus-visible {
-  outline: 3px solid var(--focus, var(--teal));
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
   border-radius: 1px;
-}
-
-:target {
-  scroll-margin-top: 5rem;
 }
 
 ::selection {
@@ -151,9 +157,25 @@ main:focus {
   transform: none;
 }
 
-/* Shared surfaces */
+/* Shared surfaces. Controls take their colors from the surface they lie on, however deep it is nested. */
+:root,
+.paper {
+  --focus: var(--teal);
+  --control: #9db5ae;
+  --control-active: var(--ink);
+  --control-hover: var(--white);
+  --control-on: var(--green);
+  --control-on-hover: #16504b;
+  --control-on-text: var(--white);
+}
 .dark {
   --focus: var(--lime);
+  --control: var(--lane);
+  --control-active: var(--lime);
+  --control-hover: var(--green-raised);
+  --control-on: var(--lime);
+  --control-on-hover: #d5fb8c;
+  --control-on-text: var(--ink);
   background: var(--green);
   color: var(--white);
 }
@@ -165,25 +187,44 @@ main:focus {
   padding-inline: var(--gutter);
 }
 
-/* The short dash from the reference masthead */
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  font: 700 var(--text-xs) / 1.3 var(--body);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--teal);
+/* A document lying on the dark bench: the comparison, the scorecard, the agreement */
+.paper {
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  color: var(--ink);
 }
-.eyebrow::before {
+
+/* Text links that open something in place */
+.reveal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  list-style: none;
+}
+.reveal::-webkit-details-marker {
+  display: none;
+}
+.reveal::before {
   content: '';
   flex: none;
-  width: 1.5rem;
-  height: 0.3125rem;
-  background: currentColor;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: 0.125rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  transition: transform var(--quick) var(--ease);
 }
-.dark .eyebrow {
-  color: var(--lime);
+[open] > .reveal::before {
+  transform: translateY(-0.125rem) rotate(45deg);
+}
+.reveal:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
 }
 
 .figures {
@@ -215,3 +256,37 @@ main:focus {
   white-space: nowrap;
 }
 
+/*
+ * A new language crosses the page behind a line of light, from the side a line of text starts on.
+ * The old and new pages move as one with a small gap between them, and the light shows through it.
+ */
+::view-transition-group(root) {
+  background: var(--lime);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  --light: 4px;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  animation: leave 640ms cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+::view-transition-new(root) {
+  animation: arrive 640ms cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+@keyframes leave {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(0 0 0 calc(100% + var(--light)));
+  }
+}
+@keyframes arrive {
+  from {
+    clip-path: inset(0 calc(100% + var(--light)) 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}

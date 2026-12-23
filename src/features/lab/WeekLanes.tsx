@@ -1,17 +1,10 @@
 import { type PointerEvent, useMemo, useRef, useState } from 'react'
 import { runScenario } from '../../domain/scenario.ts'
-import {
-  DAY_MINUTES,
-  dayName,
-  DAYS,
-  formatDuration,
-  formatRange,
-  formatTime,
-  formatTimeShort,
-  toClock,
-  toMinutes,
-} from '../../domain/time.ts'
+import { DAY_MINUTES, DAYS, toClock, toMinutes } from '../../domain/time.ts'
 import { isOpen, openMinutes, type StartBand, sweepWeek } from '../../domain/week.ts'
+import type { Catalog } from '../../i18n/en.ts'
+import { useText } from '../../i18n/language.tsx'
+import { bold } from '../../i18n/rich.tsx'
 import styles from './WeekLanes.module.css'
 
 type Props = {
@@ -29,10 +22,13 @@ const percent = (minute: number) => `${((minute / DAY_MINUTES) * 100).toFixed(3)
 
 /** Every possible start minute in the week, scored for this length and drawn as seven lanes. */
 export function WeekLanes({ minutes, early5k, selected, onPick }: Props) {
+  const text = useText()
   const lanes = useRef<HTMLDivElement>(null)
   const [probe, setProbe] = useState<Probe | null>(null)
   const week = useMemo(() => sweepWeek(minutes, early5k), [minutes, early5k])
-  const open = openMinutes(week)
+  const reading = probe
+    ? describeProbe(probe, minutes, early5k, text)
+    : text.week.reading(text.number(openMinutes(week)), text.number(DAYS.length * DAY_MINUTES))
 
   function locate(event: PointerEvent): Probe | null {
     const area = lanes.current?.getBoundingClientRect()
@@ -60,26 +56,14 @@ export function WeekLanes({ minutes, early5k, selected, onPick }: Props) {
   }
 
   return (
-    <section className={styles.week} aria-labelledby="week-title">
-      <header className={styles.head}>
-        <h2 id="week-title">Every start time this week, for a {formatDuration(minutes)} run</h2>
-        <p className={styles.reading}>
-          {probe ? (
-            <ProbeReading probe={probe} minutes={minutes} early5k={early5k} />
-          ) : (
-            <>
-              <b className="figures">{open.toLocaleString('en-US')}</b> of{' '}
-              <span className="figures">{(DAYS.length * DAY_MINUTES).toLocaleString('en-US')}</span> start minutes fit
-            </>
-          )}
-        </p>
-      </header>
+    <section aria-label={text.closer.week.title}>
+      <p className={styles.reading}>{bold(reading)}</p>
 
       <div className={styles.grid}>
         <ul className={styles.names} aria-hidden="true">
-          {DAYS.map((name, day) => (
-            <li key={name} data-selected={day === selected?.day || undefined}>
-              {name.slice(0, 3)}
+          {DAYS.map((day) => (
+            <li key={day} data-selected={day === selected?.day || undefined}>
+              {text.dayShort(day)}
             </li>
           ))}
         </ul>
@@ -94,7 +78,7 @@ export function WeekLanes({ minutes, early5k, selected, onPick }: Props) {
           onPointerLeave={() => setProbe(null)}
         >
           {week.map((bands, day) => (
-            <div key={dayName(day)} className={styles.lane} data-selected={day === selected?.day || undefined}>
+            <div key={day} className={styles.lane} data-selected={day === selected?.day || undefined}>
               {bands.map((band) => (
                 <span
                   key={band.from}
@@ -115,7 +99,9 @@ export function WeekLanes({ minutes, early5k, selected, onPick }: Props) {
         <div className={styles.axis} aria-hidden="true">
           {HOURS.map((hour) => (
             <span key={hour} style={{ left: percent(hour * 60) }}>
-              {formatTimeShort(hour * 60)}
+              {inTwo(text.timeShort(hour * 60)).map((part) => (
+                <span key={part}>{part}</span>
+              ))}
             </span>
           ))}
         </div>
@@ -123,20 +109,20 @@ export function WeekLanes({ minutes, early5k, selected, onPick }: Props) {
 
       <div className={styles.foot}>
         <ul className={styles.key} aria-hidden="true">
-          <li data-kind="open">Fits</li>
-          <li data-kind="work">Runs into work</li>
-          <li data-kind="night">Overnight</li>
+          <li data-kind="open">{text.week.fits}</li>
+          <li data-kind="work">{text.week.work}</li>
+          <li data-kind="night">{text.week.night}</li>
         </ul>
-        <p className={styles.hint}>Select or drag across a lane to test that start.</p>
+        <p>{text.week.hint}</p>
       </div>
 
       <details className={styles.list}>
-        <summary>Read the open start times as a list</summary>
+        <summary className="reveal">{text.week.asList}</summary>
         <dl>
           {week.map((bands, day) => (
-            <div key={dayName(day)}>
-              <dt>{dayName(day)}</dt>
-              <dd>{describeOpen(bands)}</dd>
+            <div key={day}>
+              <dt>{text.day(day)}</dt>
+              <dd>{describeOpen(bands, text)}</dd>
             </div>
           ))}
         </dl>
@@ -145,20 +131,21 @@ export function WeekLanes({ minutes, early5k, selected, onPick }: Props) {
   )
 }
 
-function ProbeReading({ probe, minutes, early5k }: { probe: Probe; minutes: number; early5k: boolean }) {
-  const { score } = runScenario({ ...probe, minutes, early5k })
-  const from = toMinutes(probe.start)
-  return (
-    <>
-      {dayName(probe.day)}, {formatRange(from, from + minutes)}: <b className="figures">{score.net}</b>
-    </>
-  )
+/** The hour and its part of the day, in the order the language says them. They stack on a phone. */
+function inTwo(time: string): string[] {
+  const words = time.replace(/\s/, ' ')
+  const cut = words.search(/\d/) || words.search(' ')
+  return [words.slice(0, cut), words.slice(cut)]
 }
 
-function describeOpen(bands: readonly StartBand[]): string {
+function describeProbe(probe: Probe, minutes: number, early5k: boolean, text: Catalog): string {
+  const { score } = runScenario({ ...probe, minutes, early5k })
+  const from = toMinutes(probe.start)
+  return text.week.probe(text.day(probe.day), text.range(from, from + minutes), score.net)
+}
+
+function describeOpen(bands: readonly StartBand[], { week, time }: Catalog): string {
   const open = bands.filter(isOpen)
-  if (!open.length) return 'No start fits a run this long.'
-  return open
-    .map(({ from, to }) => (to - from === 1 ? `at ${formatTime(from)}` : `${formatTime(from)} to ${formatTime(to - 1)}`))
-    .join(', and ')
+  if (!open.length) return week.none
+  return week.join(open.map(({ from, to }) => (to - from === 1 ? week.at(time(from)) : week.between(time(from), time(to - 1)))))
 }

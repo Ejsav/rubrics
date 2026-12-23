@@ -1,0 +1,111 @@
+.figure {
+  display: grid;
+  gap: 1.5rem;
+}
+.rule > p {
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--mist);
+}
+.rule > p b {
+  display: block;
+  font: 700 1.1875rem / max(1.25, var(--tight)) var(--display);
+  color: var(--white);
+}
+/* The same two marks the table uses */
+.rule mark {
+  background: none;
+  color: inherit;
+}
+.rule[data-kind='old'] mark {
+  text-decoration: underline wavy 1.5px #d9b266;
+  text-underline-offset: 0.28em;
+}
+.rule[data-kind='new'] mark {
+  background: linear-gradient(transparent 58%, rgb(195 245 102 / 0.32) 58%);
+}
+.rule ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px;
+  margin-block: 0.625rem 0.4375rem;
+}
+.rule li {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 2.5rem;
+  border-radius: 2px;
+  background: var(--lane);
+  font: 700 1rem/1 var(--display);
+  color: var(--white);
+}
+.rule[data-kind='new'] li {
+  background: var(--lime);
+  color: var(--ink);
+}
+/* Weeks nobody asked for */
+.rule[data-kind='old'] [data-extra] {
+  background: repeating-linear-gradient(-45deg, var(--lane) 0 5px, #2c6459 5px 10px);
+}
+.rule[data-kind='new'] [data-extra] {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--salmon);
+  color: var(--salmon);
+}
+/* The stop after week four */
+.rule[data-kind='new'] ol::after {
+  content: '';
+  position: absolute;
+  top: -0.375rem;
+  bottom: -0.375rem;
+  left: calc(4 / 6 * 100% - 1px);
+  width: 3px;
+  background: var(--white);
+}
+.note {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.note svg {
+  flex: none;
+}
+.rule[data-kind='new'] .note svg {
+  color: var(--salmon);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-play='ready']) .rule :is(li, .note),
+  :global([data-play='ready']) .rule ol::after {
+    opacity: 0;
+  }
+  :global([data-play='on']) .rule li {
+    animation: fill 300ms calc(var(--i) * 110ms) var(--ease) backwards;
+  }
+  :global([data-play='on']) .rule .note {
+    animation: fill 300ms 850ms var(--ease) backwards;
+  }
+  :global([data-play='on']) .rule[data-kind='new'] li {
+    animation-delay: calc(900ms + var(--i) * 110ms);
+  }
+  :global([data-play='on']) .rule[data-kind='new'] ol::after {
+    animation: stop 260ms 1400ms var(--ease) backwards;
+  }
+  :global([data-play='on']) .rule[data-kind='new'] .note {
+    animation-delay: 1750ms;
+  }
+}
+@keyframes fill {
+  from {
+    opacity: 0;
+    transform: translateX(-0.75rem);
+  }
+}
+@keyframes stop {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+}

@@ -1,4 +1,4 @@
-import { DAY_MINUTES, formatTimeShort, isWeekday } from './time.ts'
+import { DAY_MINUTES, isWeekday } from './time.ts'
 
 /** Minutes from midnight on the chosen day. Can be negative or run past 1440. */
 export type Span = { from: number; to: number }
@@ -44,7 +44,7 @@ export const minutesIn = (zones: readonly Zone[], kind: ZoneKind) =>
  * Half-hour rounding keeps the axis still while someone nudges by a minute.
  */
 export function viewFor(session: Span): Span {
-  const pad = Math.max(45, Math.round((session.to - session.from) * 0.4))
+  const pad = Math.max(45, Math.round((session.to - session.from) * 0.5))
   const step = session.to - session.from > 360 ? 60 : 30
   return {
     from: Math.floor((session.from - pad) / step) * step,
@@ -52,7 +52,11 @@ export function viewFor(session: Span): Span {
   }
 }
 
-export type Tick = { at: number; label: string | null }
+export type Tick = {
+  at: number
+  /** The share of the axis that a time here has to itself, or null where only a line belongs. */
+  room: number | null
+}
 
 const SCALES = [
   { upTo: 150, step: 15, label: 30 },
@@ -67,7 +71,9 @@ export function ticksFor(view: Span): Tick[] {
   const scale = SCALES.find((item) => span <= item.upTo) ?? { step: 120, label: 360 }
   const ticks: Tick[] = []
   for (let at = Math.ceil(view.from / scale.step) * scale.step; at <= view.to; at += scale.step) {
-    ticks.push({ at, label: at % scale.label === 0 ? formatTimeShort(at) : null })
+    // Every second time can go when they get tight, then every second one of the rest.
+    const reach = [4, 2, 1].find((times) => at % (scale.label * times) === 0)
+    ticks.push({ at, room: reach ? Math.min(100, (reach * scale.label * 100) / span) : null })
   }
   return ticks
 }

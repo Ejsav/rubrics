@@ -83,3 +83,29 @@
     letter-spacing: -0.04em;
   }
 }
+
+/* The two reviews are read together, column by column, and the splits are called out as they pass. */
+@media (prefers-reduced-motion: no-preference) {
+  .strip tbody td {
+    animation: read 280ms calc(var(--i) * 55ms) var(--ease) backwards;
+  }
+  .strip thead th[data-disputed] {
+    animation: flag 360ms calc(180ms + var(--i) * 55ms) var(--ease) backwards;
+  }
+}
+@keyframes read {
+  from {
+    opacity: 0;
+    transform: scaleY(0.2);
+  }
+}
+@keyframes flag {
+  from {
+    background: transparent;
+    color: var(--ink-faint);
+  }
+  50% {
+    background: var(--brick);
+    color: var(--white);
+  }
+}

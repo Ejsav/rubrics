@@ -1,22 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { PROMPT, RULES } from './rubric.ts'
-import { splitAround, traceFor, tracePrompt } from './trace.ts'
+import type { RuleId } from './rubric.ts'
+import { splitAround, tracePrompt } from './trace.ts'
+
+const REQUEST = 'Run in a park, on Mondays, please.'
+/** Rules 01 and 02 share a phrase. All others point at the last word. */
+const quoteOf = (id: RuleId) => (id === '01' || id === '02' ? 'in a park' : 'please')
 
 describe('trace', () => {
-  it.each(RULES.map((rule) => [rule.id, rule] as const))('rule %s quotes the request and its own wording exactly', (id, rule) => {
-    const trace = traceFor(id)
-    expect(PROMPT).toContain(trace.quote)
-    expect(rule.rule).toContain(trace.test)
+  it('rebuilds the request word for word, with rules on the phrases they check', () => {
+    const parts = tracePrompt(REQUEST, quoteOf)
+    expect(parts.map(({ text }) => text)).toEqual(['Run ', 'in a park', ', on Mondays, ', 'please', '.'])
+    expect(parts[1]?.rules).toEqual(['01', '02'])
+    expect(parts.flatMap(({ rules }) => rules)).toHaveLength(14)
   })
 
-  it('explains every judgment and only judgments', () => {
-    for (const rule of RULES) expect(Boolean(traceFor(rule.id).beyond), rule.id).toBe(rule.basis === 'Judgment')
-  })
-
-  it('rebuilds the request word for word', () => {
-    const parts = tracePrompt()
-    expect(parts.map((part) => part.text).join('')).toBe(PROMPT)
-    expect(parts.flatMap((part) => part.rules).sort()).toEqual(RULES.map((rule) => rule.id))
+  it('refuses a quote the request does not contain', () => {
+    expect(() => tracePrompt(REQUEST, () => 'in a gym')).toThrow('missing')
   })
 
   it('splits around a phrase and survives a miss', () => {

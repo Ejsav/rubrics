@@ -28,20 +28,19 @@
 }
 
 .solid {
-  background: var(--green);
-  color: var(--white);
+  background: var(--control-on);
+  color: var(--control-on-text);
 }
-.solid:hover {
-  background: #16504b;
+.solid:hover:not(:disabled) {
+  background: var(--control-on-hover);
 }
 
 .outline {
-  border-color: #9db5ae;
-  background: transparent;
+  border-color: var(--control);
 }
 .outline:hover:not(:disabled) {
-  border-color: var(--ink);
-  background: var(--white);
+  border-color: var(--control-active);
+  background: var(--control-hover);
 }
 
 .danger {
@@ -65,20 +64,4 @@
 
 .button:disabled {
   opacity: 0.45;
-}
-
-:global(.dark) .solid {
-  background: var(--lime);
-  color: var(--ink);
-}
-:global(.dark) .solid:hover {
-  background: #d5fb8c;
-}
-:global(.dark) .outline {
-  border-color: var(--lane);
-  color: var(--white);
-}
-:global(.dark) .outline:hover:not(:disabled) {
-  border-color: var(--lime);
-  background: var(--green-raised);
 }

@@ -1,5 +1,5 @@
 import type { Status } from '../../kit/scoring.ts'
-import { ruleById, RULES } from '../domain/rubric.ts'
+import { isRuleId, ruleById, RULES } from '../domain/rubric.ts'
 import {
   choicesFor,
   type Entries,
@@ -47,7 +47,13 @@ export function encodeReview(slot: Slot, entries: Entries, exportedAt: Date): st
   return `${JSON.stringify(file, null, 2)}\n`
 }
 
-export type LoadResult = { ok: true; entries: Entries } | { ok: false; error: string }
+/** Why a file was refused. Each language turns this into a sentence. */
+export type LoadError =
+  | { kind: 'too-large' | 'not-json' | 'not-review' | 'version' | 'no-rule' | 'empty' }
+  | { kind: 'unknown-rule' | 'twice' | 'weight' | 'status'; id: string }
+  | { kind: 'evidence'; id: string; limit: number }
+
+export type LoadResult = { ok: true; entries: Entries } | { ok: false; error: LoadError }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -57,34 +63,34 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
  * out again, and one bad row rejects the file so a review is never half loaded.
  */
 export function decodeReview(text: string): LoadResult {
-  const refuse = (error: string): LoadResult => ({ ok: false, error })
-  if (text.length > MAX_FILE_CHARACTERS) return refuse('That file is too large to be a review from this page.')
+  const refuse = (error: LoadError): LoadResult => ({ ok: false, error })
+  if (text.length > MAX_FILE_CHARACTERS) return refuse({ kind: 'too-large' })
 
   let data: unknown
   try {
     data = JSON.parse(text)
   } catch {
-    return refuse('That file is not valid JSON.')
+    return refuse({ kind: 'not-json' })
   }
   if (!isRecord(data) || data.format !== FORMAT || !Array.isArray(data.decisions))
-    return refuse('That file is not a review downloaded from this page.')
-  if (data.version !== VERSION) return refuse('That review was saved by a different version of this page.')
+    return refuse({ kind: 'not-review' })
+  if (data.version !== VERSION) return refuse({ kind: 'version' })
 
   const entries: Record<string, Entry> = {}
   const seen = new Set<string>()
   for (const row of data.decisions as unknown[]) {
-    if (!isRecord(row) || typeof row.id !== 'string') return refuse('A row in that file has no rule number.')
+    if (!isRecord(row) || typeof row.id !== 'string') return refuse({ kind: 'no-rule' })
     const { id, status, evidence = '', weight } = row
-    if (!RULES.some((rule) => rule.id === id)) return refuse(`Rule ${id.slice(0, 12)} is not in this rubric.`)
-    if (seen.has(id)) return refuse(`Rule ${id} appears twice in that file.`)
+    if (!isRuleId(id)) return refuse({ kind: 'unknown-rule', id: id.slice(0, 12) })
+    if (seen.has(id)) return refuse({ kind: 'twice', id })
     seen.add(id)
     const rule = ruleById(id)
-    if (weight !== rule.weight) return refuse(`Rule ${id} has a different point value in that file.`)
-    if (!(choicesFor(rule) as readonly unknown[]).includes(status)) return refuse(`Rule ${id} has a status that does not apply to it.`)
+    if (weight !== rule.weight) return refuse({ kind: 'weight', id })
+    if (!(choicesFor(rule) as readonly unknown[]).includes(status)) return refuse({ kind: 'status', id })
     if (typeof evidence !== 'string' || evidence.length > NOTE_LIMIT)
-      return refuse(`The evidence for rule ${id} is missing or longer than ${NOTE_LIMIT} characters.`)
+      return refuse({ kind: 'evidence', id, limit: NOTE_LIMIT })
     if (status !== 'unreviewed' || evidence) entries[id] = { status: status as Status, note: evidence }
   }
-  if (!Object.keys(entries).length) return refuse('That review has no decisions or evidence in it.')
+  if (!Object.keys(entries).length) return refuse({ kind: 'empty' })
   return { ok: true, entries }
 }

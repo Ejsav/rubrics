@@ -1,42 +1,120 @@
-.figure {
-  --net: clamp(5.25rem, 3.5rem + 6vw, 9rem);
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  min-height: calc(0.8 * var(--net));
+.score {
+  --roll-delay: var(--at-score);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1.125rem;
 }
-.none {
-  align-items: end;
-  font: 700 calc(0.36 * var(--net)) / 0.9 var(--display);
-  letter-spacing: -0.02em;
-  color: var(--mist);
+.figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.625rem 0.5rem;
+  padding-top: 0.5rem;
 }
 .net {
-  font-weight: 700;
-  font-size: var(--net);
-  line-height: 0.8;
-  letter-spacing: -0.045em;
   margin-left: -0.03em;
+  font-weight: 700;
+  font-size: 6rem;
+  line-height: 0.86;
+  letter-spacing: -0.045em;
 }
 .of {
-  font: 500 clamp(1.25rem, 1rem + 1vw, 1.75rem) / 1 var(--display);
-  letter-spacing: -0.01em;
+  font: 500 1.125rem/1.1 var(--display);
   color: var(--mist-soft);
   white-space: nowrap;
 }
-
-.split {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.125rem 1rem;
-  margin-top: 1.125rem;
-  font-size: var(--text-sm);
-  font-weight: 500;
+.of:lang(zh) {
+  font-size: 1rem;
+}
+.none {
+  padding-block: 1.5rem;
+  font: 700 2.5rem / max(1, var(--tight)) var(--display);
+  letter-spacing: var(--track);
   color: var(--mist);
 }
-.split span {
-  white-space: nowrap;
+
+.meter {
+  position: relative;
+  height: 0.75rem;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--green-deep);
 }
-.split span[data-off] {
-  color: #86a99f;
+.meter > * {
+  position: absolute;
+  inset: 0;
+}
+.meter > span {
+  background: var(--lime);
+  box-shadow: 3px 0 0 var(--panel);
+  transform-origin: left;
+  transition: transform 720ms calc(var(--at-score) - 60ms) cubic-bezier(0.3, 0.9, 0.25, 1);
+}
+
+/* The subtraction, set like one on paper */
+.sum > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.375rem;
+}
+.sum dt {
+  font: 400 var(--text-sm) / 1.35 var(--body);
+  color: var(--mist);
+}
+.sum dt :global(.id) {
+  color: inherit;
+}
+.sum dd {
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+.sum [data-lost] :is(dt, dd) {
+  color: var(--salmon);
+}
+.sum [data-total] {
+  margin-top: 0.25rem;
+  border-top: 2px solid var(--lane-bright);
+}
+.sum [data-total] dt {
+  font-weight: 700;
+  color: var(--white);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meter > span {
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sum [data-lost] {
+    animation: take 420ms calc(var(--at-score) - 120ms) var(--ease) backwards;
+  }
+  .sum [data-total] dd {
+    animation: total 360ms calc(var(--at-score) + 160ms) var(--ease) backwards;
+  }
+  /* Runs once, on arrival. Later changes move from wherever the bar already is. */
+  .meter > span {
+    animation: spend 720ms calc(var(--at-score) - 60ms) cubic-bezier(0.3, 0.9, 0.25, 1) backwards;
+  }
+}
+@keyframes spend {
+  from {
+    transform: none;
+  }
+}
+@keyframes total {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+/* Arrives from the side of the rules, which is where it comes from. */
+@keyframes take {
+  from {
+    opacity: 0;
+    transform: translateX(-2.5rem);
+  }
 }

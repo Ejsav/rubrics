@@ -32,7 +32,7 @@ describe('comparison views', () => {
 
 describe('revealing a linked rule', () => {
   it('shows any rule from any combination of view and filter', () => {
-    for (const { id: view } of VIEWS)
+    for (const view of VIEWS)
       for (const { id: filter } of FILTERS)
         for (const rule of RULES) {
           const state = reduceComparison({ ...START_COMPARISON, view, filter }, { type: 'reveal', id: rule.id })

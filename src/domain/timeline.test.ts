@@ -40,9 +40,21 @@ describe('timeline geometry', () => {
 
   it('never crowds or starves the axis', () => {
     for (const minutes of LENGTHS) {
-      const labels = ticksFor(viewFor({ from: 525, to: 525 + minutes })).filter((tick) => tick.label)
+      const labels = ticksFor(viewFor({ from: 525, to: 525 + minutes })).filter((tick) => tick.room !== null)
       expect(labels.length).toBeGreaterThanOrEqual(3)
       expect(labels.length).toBeLessThanOrEqual(8)
     }
+  })
+
+  it('leaves labels of any width far enough apart', () => {
+    for (const minutes of LENGTHS)
+      for (const from of [0, 85, 525, 1355])
+        for (const needed of [15, 25, 40]) {
+          const view = viewFor({ from, to: from + minutes })
+          const shown = ticksFor(view).filter(({ room }) => room !== null && room >= needed)
+          expect(shown.length).toBeGreaterThan(0)
+          const places = shown.map(({ at }) => place(at, view))
+          for (const [i, x] of places.slice(1).entries()) expect(x - (places[i] ?? 0)).toBeGreaterThanOrEqual(needed)
+        }
   })
 })

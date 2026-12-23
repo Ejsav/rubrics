@@ -1,0 +1,25 @@
+.words {
+  display: grid;
+  gap: 0 3rem;
+}
+.words > div {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: baseline;
+  padding-block: 0.875rem;
+  border-bottom: 1px solid var(--green-line);
+}
+.words dt {
+  font: 700 1.1875rem / max(1.2, var(--tight)) var(--display);
+  color: var(--lime);
+}
+.words dd {
+  line-height: 1.45;
+}
+
+@media (min-width: 64rem) {
+  .words {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

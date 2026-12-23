@@ -1,6 +1,8 @@
 import { analyse } from '../domain/agreement.ts'
-import { formatPoints, formatScore, ruleById, RULES, TOTALS } from '../domain/rubric.ts'
-import { describeRange, type Entries, entryFor, scoreEntries, type Slot, STATUS_LABELS, tally, toReview } from '../state/reviews.ts'
+import { formatPoints, formatScore, isRuleId, RULES, TOTALS } from '../domain/rubric.ts'
+import { forFile } from '../i18n/catalogs.ts'
+import type { Catalog } from '../i18n/en.ts'
+import { type Entries, entryFor, scoreEntries, type Slot, tally, toReview } from '../state/reviews.ts'
 
 /** Notes are typed by people, so every character that Markdown or HTML would act on is escaped. */
 export const plainMarkdown = (text: string) =>
@@ -14,74 +16,76 @@ export const plainMarkdown = (text: string) =>
 const table = (header: string[], rows: string[][]) =>
   [header, header.map(() => '---'), ...rows].map((cells) => `| ${cells.join(' | ')} |`).join('\n')
 
-export function reviewReport(slot: Slot, entries: Entries): string {
+export function reviewReport(slot: Slot, entries: Entries, text: Catalog): string {
+  const t = text.report
   const score = scoreEntries(entries)
   const { decisions, backed } = tally(entries)
-  const state = score.complete ? 'Complete' : 'Provisional'
-  return `# 5K Rubric Lab: Review ${slot}
+  return forFile(`# ${t.title(slot)}
 
-**${state}.** ${score.reviewed} of ${score.total} rules reviewed by hand.
+${t.state(score.complete, score.reviewed, score.total)}
 
 ${table(
-  ['Measure', 'Value'],
+  [t.measure, t.value],
   [
-    [score.complete ? 'Score' : 'Score so far', `${formatScore(score.net)} of ${score.available}`],
-    ['Earned', String(score.earned)],
-    ['Deducted', String(score.deductions)],
-    ['Possible range', describeRange(score)],
-    ['Decisions with evidence', `${backed} of ${decisions}`],
+    [t.score(score.complete), text.lab.outOf(formatScore(score.net), score.available)],
+    [text.review.earned, String(score.earned)],
+    [text.review.deducted, String(score.deductions)],
+    [t.range, text.review.range(score.low, score.high)],
+    [t.backed, text.review.count(backed, decisions)],
   ],
 )}
 
-## Decisions
+## ${t.decisions}
 
 ${table(
-  ['Rule', 'Check', 'Scoring rule', 'Worth', 'Decision', 'Points', 'Evidence'],
+  [t.rule, text.sheet.check, text.sheet.rule, t.worth, t.decision, t.points, t.evidence],
   RULES.map((rule, i) => {
     const { status, note } = entryFor(entries, rule.id)
-    const points = status === 'unreviewed' ? 'Pending' : formatPoints(score.results[i]?.points ?? 0)
-    return [rule.id, rule.label, rule.rule, formatPoints(rule.weight), STATUS_LABELS[status], points, plainMarkdown(note) || 'None noted']
+    const { label, rule: wording } = text.rules[rule.id]
+    const points = status === 'unreviewed' ? t.pending : formatPoints(score.results[i]?.points ?? 0)
+    return [rule.id, label, wording, formatPoints(rule.weight), text.status[status], points, plainMarkdown(note) || t.noneNoted]
   }),
 )}
 
-Award each positive weight once when verified. Apply each penalty at most once. The highest possible score is ${TOTALS.available}.
-`
+${t.scoring(TOTALS.available)}
+`)
 }
 
-export function agreementReport(a: Entries, b: Entries, options: { simulated: boolean }): string {
+export function agreementReport(a: Entries, b: Entries, simulated: boolean, text: Catalog): string {
+  const t = text.report
   const result = analyse(RULES, toReview(a), toReview(b))
-  const share = result.fraction === null ? 'No shared decisions' : `${result.agreed} of ${result.shared} shared decisions match`
-  const kappa = result.kappa === null ? 'Undefined for these decisions' : result.kappa.toFixed(2)
-  return `# 5K Rubric Lab: agreement between reviews A and B
-${options.simulated ? '\n**Simulated example.** These decisions were written to show how a disagreement looks. They are not real reviewers.\n' : ''}
+  const share = result.fraction === null ? t.noShared : t.match(result.agreed, result.shared)
+  const evidence = (entries: Entries, id: string) => plainMarkdown(entryFor(entries, id).note) || t.noneNoted
+  return forFile(`# ${t.agreementTitle}
+${simulated ? `\n${t.simulated}\n` : ''}
 ${table(
-  ['Measure', 'Value'],
+  [t.measure, t.value],
   [
-    ['Agreement', share],
-    ['Cohen’s kappa', kappa],
-    ['Score gap on shared rules (B minus A)', formatPoints(result.gap)],
+    [t.agreement, share],
+    [text.agreement.kappa, result.kappa === null ? t.noKappa : text.decimal(result.kappa)],
+    [t.gap, formatPoints(result.gap)],
   ],
 )}
 
-With so few decisions, kappa describes this pair of reviews. It does not estimate reviewer reliability.
+${t.limit}
 
-## Disagreements
+## ${text.agreement.list}
 
 ${
   result.differences.length
     ? table(
-        ['Rule', 'Scoring rule', 'Review A', 'Evidence A', 'Review B', 'Evidence B', 'Points, B minus A'],
+        [t.rule, text.sheet.rule, text.review.name('A'), t.evidenceOf('A'), text.review.name('B'), t.evidenceOf('B'), t.delta],
         result.differences.map(({ id, a: statusA, b: statusB, delta }) => [
           id,
-          ruleById(id).rule,
-          STATUS_LABELS[statusA],
-          plainMarkdown(entryFor(a, id).note) || 'None noted',
-          STATUS_LABELS[statusB],
-          plainMarkdown(entryFor(b, id).note) || 'None noted',
+          isRuleId(id) ? text.rules[id].rule : '',
+          text.status[statusA],
+          evidence(a, id),
+          text.status[statusB],
+          evidence(b, id),
           formatPoints(delta),
         ]),
       )
-    : 'None.'
+    : t.none
 }
-`
+`)
 }

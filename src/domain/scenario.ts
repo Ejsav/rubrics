@@ -1,25 +1,35 @@
-import source from '../../kit/scenarios.json'
+import source from '../../kit/scenarios.json' with { type: 'json' }
 import { demo, type Example } from '../../kit/scoring.ts'
 import { RULES } from './rubric.ts'
 
 export type { Example }
-export type Preset = Example & { id: string; title: string }
 
-/** The file also carries expected scores for the tests. They are left behind here on purpose. */
-export const PRESETS: readonly Preset[] = source.map(({ id, title, day, start, minutes, early5k }) => ({
-  id,
-  title,
-  day,
-  start,
-  minutes,
-  early5k,
-}))
+/** Listed out so every language has to name every run. */
+export const PRESET_IDS = [
+  'weekday',
+  'weekend',
+  'overnight',
+  'early',
+  'both',
+  'boundary',
+  'one-minute',
+  'start-of-evening',
+  'end-of-night',
+  'cross-midnight',
+  'combined',
+] as const
+export type PresetId = (typeof PRESET_IDS)[number]
+export type Preset = Example & { id: PresetId; /** The supplied English name. */ title: string }
 
-export function presetById(id: string): Preset {
-  const preset = PRESETS.find((item) => item.id === id)
+export function presetById(id: PresetId): Preset {
+  const preset = source.find((item) => item.id === id)
   if (!preset) throw new Error(`Unknown scenario ${id}`)
-  return preset
+  // The file also carries an expected score for the tests. It is left behind here on purpose.
+  const { title, day, start, minutes, early5k } = preset
+  return { id, title, day, start, minutes, early5k }
 }
+
+export const PRESETS: readonly Preset[] = PRESET_IDS.map(presetById)
 
 export const toExample = ({ day, start, minutes, early5k }: Example): Example => ({ day, start, minutes, early5k })
 
@@ -33,7 +43,8 @@ export type ScenarioResult = ReturnType<typeof runScenario>
 
 /** Form state. Start and length stay as typed text so a half-finished edit is never scored. */
 export type ScenarioInput = { day: number; start: string; minutes: string; early5k: boolean }
-export type InputErrors = { start: string | null; minutes: string | null }
+/** True where the text cannot be used. Each language says how to fix it. */
+export type InputErrors = { start: boolean; minutes: boolean }
 
 export const LENGTH_LIMITS = { min: 1, max: 1440 } as const
 
@@ -47,14 +58,10 @@ export function parseMinutes(text: string): number | null {
   return minutes >= LENGTH_LIMITS.min && minutes <= LENGTH_LIMITS.max ? minutes : null
 }
 
-/** Turns form state into an example, or into messages that say how to fix it. */
+/** Turns form state into an example, or says which part is unusable. */
 export function readInput(input: ScenarioInput): { example: Example | null; errors: InputErrors } {
   const minutes = parseMinutes(input.minutes)
-  const errors: InputErrors = {
-    start: isClock(input.start) ? null : 'Enter a start time, such as 8:45 AM.',
-    minutes:
-      minutes === null ? `Enter whole minutes from ${LENGTH_LIMITS.min} to ${LENGTH_LIMITS.max.toLocaleString('en-US')}.` : null,
-  }
+  const errors: InputErrors = { start: !isClock(input.start), minutes: minutes === null }
   const example =
     minutes === null || errors.start ? null : { day: input.day, start: input.start, minutes, early5k: input.early5k }
   return { example, errors }

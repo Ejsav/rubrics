@@ -2,7 +2,7 @@
   position: relative;
   height: 1.5rem;
   border-radius: var(--radius);
-  background: var(--green-raised);
+  background: var(--green);
 }
 .track > * {
   position: absolute;
@@ -29,7 +29,7 @@
   margin-left: -0.1875rem;
   border-radius: 2px;
   background: var(--white);
-  box-shadow: 0 0 0 2px var(--green);
+  box-shadow: 0 0 0 2px var(--green-deep);
   transition: left var(--move) var(--ease);
 }
 .scale {

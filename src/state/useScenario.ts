@@ -15,34 +15,44 @@ import { decodeScenario, searchFor } from './shareLink.ts'
 
 export type Outcome = { example: Example; result: ScenarioResult; findings: Finding[] }
 
+/** Picking a different run replays the whole story. Nudging it by a minute only needs the ending. */
+export type Pace = 'full' | 'quick'
+
 export type ScenarioControls = {
   input: ScenarioInput
+  /** Counts changes, so each one can restart the animation that explains it. */
+  beat: { count: number; pace: Pace }
   errors: InputErrors
   /** Null while an input is invalid. There is no stale score to fall back on. */
   outcome: Outcome | null
   isStart: boolean
   /** True when the page was opened from a link it could not read. */
   badLink: boolean
-  change: (part: Partial<ScenarioInput>) => void
+  change: (part: Partial<ScenarioInput>, pace?: Pace) => void
   load: (example: Example) => void
   restore: () => void
 }
 
-function openingState(): { input: ScenarioInput; badLink: boolean } {
+function openingState(): Pick<ScenarioControls, 'input' | 'badLink' | 'beat'> {
   const link = typeof window === 'undefined' ? null : decodeScenario(window.location.search)
   return {
     input: toInput(link?.kind === 'scenario' ? link.example : STARTING_EXAMPLE),
     badLink: link?.kind === 'invalid',
+    beat: { count: 0, pace: 'full' },
   }
 }
 
 export function useScenario(): ScenarioControls {
-  const [{ input, badLink }, setState] = useState(openingState)
+  const [{ input, badLink, beat }, setState] = useState(openingState)
 
-  const change = useCallback((part: Partial<ScenarioInput>) => {
-    setState((state) => ({ input: { ...state.input, ...part }, badLink: false }))
+  const change = useCallback((part: Partial<ScenarioInput>, pace: Pace = 'quick') => {
+    setState(({ input: before, beat: { count } }) => ({
+      input: { ...before, ...part },
+      badLink: false,
+      beat: { count: count + 1, pace },
+    }))
   }, [])
-  const load = useCallback((example: Example) => setState({ input: toInput(example), badLink: false }), [])
+  const load = useCallback((example: Example) => change(toInput(example), 'full'), [change])
   const restore = useCallback(() => load(STARTING_EXAMPLE), [load])
 
   const { example, errors } = useMemo(() => readInput(input), [input])
@@ -65,6 +75,7 @@ export function useScenario(): ScenarioControls {
 
   return {
     input,
+    beat,
     errors,
     outcome,
     isStart: example !== null && sameExample(example, STARTING_EXAMPLE),

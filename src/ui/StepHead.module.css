@@ -1,0 +1,128 @@
+.head {
+  display: grid;
+  gap: 1.5rem clamp(2rem, 6vw, 6rem);
+  margin-bottom: clamp(2rem, 4vw, 3.25rem);
+}
+
+.mark {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--mist-soft);
+  white-space: nowrap;
+}
+.number {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius);
+  background: var(--lime);
+  font: 700 1.375rem/1 var(--display);
+  color: var(--ink);
+}
+.lane {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  overflow: hidden;
+  background: var(--green-line);
+}
+.lane::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: scaleX(var(--done));
+  transform-origin: left;
+  background: var(--lime);
+}
+
+.words h2 {
+  max-width: 14em;
+  font-size: var(--text-h2);
+}
+.line {
+  max-width: 36rem;
+  margin-top: 1rem;
+  font: 500 clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem) / 1.35 var(--display);
+  color: var(--white);
+  text-wrap: balance;
+}
+.line span {
+  display: block;
+}
+.more {
+  max-width: 38rem;
+  margin-top: 0.875rem;
+  line-height: 1.5;
+  color: var(--mist);
+}
+.figure {
+  align-self: center;
+  min-width: 0;
+}
+
+@media (min-width: 64rem) {
+  .head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 32rem);
+  }
+  .mark {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The lane draws itself up to this step, with a light at its head. */
+.head[data-play='on'] .lane::before {
+  animation: draw 900ms var(--ease) backwards;
+}
+.head[data-play='on'] .lane::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--done) * 100%);
+  background: linear-gradient(90deg, transparent, var(--white)) 100% / 9rem 100% no-repeat;
+  animation: streak 900ms var(--ease) both;
+}
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes streak {
+  from {
+    transform: translateX(-100%);
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+/* On paper only the comparison prints, and its heading is all it needs. */
+@media print {
+  .head {
+    display: block;
+    margin-bottom: 2.5mm;
+  }
+  .mark,
+  .line,
+  .figure {
+    display: none;
+  }
+  .words h2 {
+    max-width: none;
+    font-size: 15pt;
+    color: var(--ink);
+  }
+  .more {
+    max-width: none;
+    margin-top: 0.5mm;
+    color: var(--ink-soft);
+  }
+}

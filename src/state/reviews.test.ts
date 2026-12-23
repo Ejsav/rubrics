@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { canRedo, canUndo, current } from './history.ts'
 import {
-  describeRange,
   NOTE_LIMIT,
   reduceWorkspace,
   scoreEntries,
@@ -28,7 +27,6 @@ describe('review workspace', () => {
   it('scores through the supplied engine', () => {
     const score = scoreEntries(reviews(play(met, { ...triggered, slot: 'A' })).A)
     expect([score.net, score.earned, score.deductions, score.low, score.high, score.complete]).toEqual([40, 80, 40, -40, 505, false])
-    expect(describeRange(score)).toBe('−40 to 505')
   })
 
   it('undoes, redoes and drops the redo tail after a new change', () => {

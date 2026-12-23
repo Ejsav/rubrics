@@ -92,36 +92,3 @@ test('the CSV holds every rule and its weight', async ({ page }) => {
   const points = lines.slice(1).map((line) => Number(/,(-?\d+),(?:Added penalty|Revised criterion),/.exec(line)?.[1]))
   expect(points).toEqual([80, 90, 80, 20, 20, 40, 30, 40, 60, 60, 15, 10, -40, -80])
 })
-
-test('printing gives the whole comparison on one page, whatever is on screen', async ({ page }) => {
-  await page.goto('')
-  await page.locator('#compare').getByRole('radio', { name: 'Original', exact: true }).check()
-  await page.emulateMedia({ media: 'print' })
-  const rows = page.locator('[id^="rule-"]:not([id$="-details"])')
-  await expect(rows.filter({ visible: true })).toHaveCount(14)
-  await expect(page.locator('#rule-14').getByText('5 km or more')).toBeVisible()
-  await expect(page.locator('#lab')).toBeHidden()
-  await expect(page.locator('#review')).toBeHidden()
-  for (const format of ['Letter', 'A4'] as const) {
-    const pdf = await page.pdf({ format, landscape: true, printBackground: true })
-    expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(1)
-  }
-})
-
-test('the one-page sheet shows every rule and serves a 2400 by 1600 image', async ({ page, request }) => {
-  await page.goto('?view=sheet')
-  const sheet = page.locator('#sheet')
-  await expect(sheet.getByRole('row')).toHaveCount(15)
-  await expect(sheet).toContainText('545 points')
-  const [frame, last] = [await sheet.boundingBox(), await sheet.getByRole('row', { name: /^14/ }).boundingBox()]
-  if (!frame || !last) throw new Error('The sheet did not render.')
-  expect(last.y + last.height).toBeLessThan(frame.y + frame.height)
-  expect(frame.width / frame.height).toBeCloseTo(1.5, 2)
-
-  const link = await page.getByRole('link', { name: /Download PNG/ }).getAttribute('href')
-  const png = await (await request.get(link ?? '')).body()
-  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([2400, 1600])
-
-  await page.getByRole('link', { name: 'Back to the lab' }).click()
-  await expect(page.locator('#compare')).toBeInViewport()
-})

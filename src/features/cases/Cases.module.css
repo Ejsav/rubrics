@@ -1,23 +1,8 @@
-.cases {
-  padding-top: var(--section);
-}
-.inner {
-  display: grid;
-  gap: clamp(2rem, 4vw, 3.5rem);
-}
 .intro {
-  display: grid;
-  gap: 1rem;
-}
-.intro h2 {
-  max-width: 17em;
-  font-size: var(--text-h2);
-}
-.intro p:not(:global(.eyebrow)) {
   max-width: 46rem;
-  font-size: var(--text-lg);
-  line-height: 1.45;
-  color: var(--ink-soft);
+  margin-bottom: 1rem;
+  line-height: 1.5;
+  color: var(--mist);
 }
 
 .key {
@@ -25,7 +10,7 @@
   flex-wrap: wrap;
   gap: 0.25rem 1.25rem;
   font-size: var(--text-xs);
-  color: var(--ink-soft);
+  color: var(--mist-soft);
 }
 .key li {
   display: flex;
@@ -40,7 +25,7 @@
   background: #2f665d;
 }
 .key [data-kind='night']::before {
-  background: #051f20;
+  background: var(--green-deep);
 }
 .key [data-kind='run']::before {
   background: var(--lime);
@@ -52,7 +37,7 @@
 
 .list {
   margin-top: 0.875rem;
-  border-top: 2px solid var(--green);
+  border-top: 1px solid var(--lane);
 }
 .row {
   display: grid;
@@ -64,7 +49,7 @@
   gap: 0.75rem 1rem;
   align-items: center;
   padding-block: 1.125rem;
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--green-line);
 }
 .row > div:nth-child(2) {
   grid-area: strip;
@@ -73,23 +58,21 @@
 .name {
   grid-area: name;
 }
-.name h3 {
-  font-size: 1.1875rem;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
+.name h4 {
+  font: 700 1.125rem / max(1.2, var(--tight)) var(--display);
 }
 .name p {
   margin-top: 0.1875rem;
   font-size: var(--text-sm);
   line-height: 1.35;
-  color: var(--ink-soft);
+  color: var(--mist-soft);
 }
 
 .lost {
   grid-area: lost;
   font-size: var(--text-sm);
   line-height: 1.5;
-  color: var(--brick);
+  color: var(--salmon);
 }
 .lost :global(.id) {
   margin-right: 0.25rem;
@@ -98,7 +81,7 @@
   margin-left: 0.25rem;
 }
 .lost [data-clear] {
-  color: var(--teal);
+  color: var(--lane-bright);
 }
 
 .net {
@@ -108,10 +91,10 @@
   line-height: 1;
   letter-spacing: -0.03em;
   text-align: right;
-  color: var(--brick);
+  color: var(--salmon);
 }
 .net[data-full] {
-  color: var(--teal);
+  color: var(--lime);
 }
 
 .load {
@@ -119,15 +102,15 @@
   min-width: 6rem;
 }
 .row[data-loaded] .load {
-  border-color: var(--green);
-  background: var(--green);
-  color: var(--white);
+  border-color: var(--lime);
+  background: var(--lime);
+  color: var(--ink);
 }
 
 @media (min-width: 64rem) {
   .row {
     grid-template-areas: 'name strip lost net load';
-    grid-template-columns: minmax(0, 1.5fr) 17rem minmax(0, 1fr) 4.5rem 6rem;
+    grid-template-columns: minmax(0, 1.5fr) 15rem minmax(0, 1fr) 4.5rem 6.5rem;
     gap: 2rem;
     padding-block: 0.75rem;
   }

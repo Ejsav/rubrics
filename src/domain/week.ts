@@ -36,7 +36,7 @@ export function sweepDay(day: number, minutes: number, early5k: boolean): StartB
 }
 
 export const sweepWeek = (minutes: number, early5k: boolean): StartBand[][] =>
-  DAYS.map((_, day) => sweepDay(day, minutes, early5k))
+  DAYS.map((day) => sweepDay(day, minutes, early5k))
 
 export const isOpen = (band: StartBand) => !band.work && !band.night
 

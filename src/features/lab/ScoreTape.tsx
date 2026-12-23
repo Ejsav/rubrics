@@ -1,7 +1,7 @@
-import { type ReactNode, useState } from 'react'
+import { useState } from 'react'
 import { evaluate } from '../../../kit/scoring.ts'
-import { type Criterion, formatPoints, isPenalty, ruleById, RULES } from '../../domain/rubric.ts'
-import { STATUS_LABELS } from '../../state/reviews.ts'
+import { type Criterion, formatScore, isPenalty, type RuleId, ruleById, RULES } from '../../domain/rubric.ts'
+import { useText } from '../../i18n/language.tsx'
 import { Hatch } from '../../ui/Hatch.tsx'
 import { RuleLink } from '../../ui/RuleLink.tsx'
 import styles from './ScoreTape.module.css'
@@ -12,12 +12,11 @@ type Result = Score['results'][number]
 const outcomeOf = ({ weight }: Criterion, { points }: Result) =>
   weight > 0 ? (points > 0 ? 'earned' : 'missed') : points < 0 ? 'applied' : 'clear'
 
-const worth = (rule: Criterion, points: number) =>
-  rule.weight > 0 ? `${points} of ${rule.weight}` : points < 0 ? formatPoints(points) : `0, penalty of ${Math.abs(rule.weight)}`
-
 /** Every rule on one line, drawn to scale, so 10 points looks like 10 points. */
-export function ScoreTape({ score, focusId, children }: { score: Score; focusId: string; children?: ReactNode }) {
-  const [hovered, setHovered] = useState<string | null>(null)
+export function ScoreTape({ score, focusId }: { score: Score; focusId: RuleId }) {
+  const text = useText()
+  const { tape, closer } = text
+  const [hovered, setHovered] = useState<RuleId | null>(null)
   const inspected = hovered ?? focusId
   const rule = ruleById(inspected)
   const result = score.results.find((item) => item.id === inspected)
@@ -42,53 +41,45 @@ export function ScoreTape({ score, focusId, children }: { score: Score; focusId:
             {item.id}
           </span>
           <span className="sr-only">
-            {item.id} {item.label}: {STATUS_LABELS[own.status]}, {worth(item, own.points)} points
+            {text.lab.lamp(item.id, text.rules[item.id].label, text.status[own.status], tape.worth(own.points, item.weight))}
           </span>
         </li>
       )
     })
 
   return (
-    <section className={styles.tape} aria-labelledby="tape-title">
-      <header className={styles.head}>
-        <h2 id="tape-title">Where the points come from</h2>
-        {result && (
-          <p className={styles.inspect} aria-hidden="true">
-            <span className="id">{rule.id}</span> <b>{rule.label}</b> {STATUS_LABELS[result.status]},{' '}
-            {worth(rule, result.points)}
-          </p>
-        )}
-      </header>
+    <section aria-label={closer.tape.title}>
+      {result && (
+        <p className={styles.inspect} aria-hidden="true">
+          {text.lab.lamp(rule.id, text.rules[rule.id].label, text.status[result.status], tape.worth(result.points, rule.weight))}
+        </p>
+      )}
       <div className={styles.lanes}>
-        <ol className={styles.lane} aria-label="Points that can be earned" style={{ flexGrow: score.available }}>
+        <ol className={styles.lane} aria-label={tape.earnable} style={{ flexGrow: score.available }}>
           {segments(RULES.filter((item) => !isPenalty(item)))}
         </ol>
         <ol
           className={styles.lane}
-          aria-label="Penalties"
+          aria-label={tape.penalties}
           style={{ flexGrow: RULES.filter(isPenalty).reduce((sum, item) => sum - item.weight, 0) }}
         >
           {segments(RULES.filter(isPenalty))}
         </ol>
       </div>
-      <div className={styles.foot}>
-        <ul className={styles.key} aria-hidden="true">
-          <li data-outcome="earned">Earned</li>
-          <li data-outcome="missed">Not earned</li>
-          <li data-outcome="clear">Penalty stayed clear</li>
-          <li data-outcome="applied">Penalty applied</li>
-        </ul>
-        {children}
-      </div>
-      <details className={styles.sums}>
-        <summary>Show the arithmetic</summary>
+      <ul className={styles.key} aria-hidden="true">
+        <li data-outcome="earned">{tape.earned}</li>
+        <li data-outcome="missed">{tape.missed}</li>
+        <li data-outcome="clear">{tape.clear}</li>
+        <li data-outcome="applied">{tape.applied}</li>
+      </ul>
+      <div className={styles.sums}>
         <table>
-          <caption className="sr-only">Every rule and the points it adds or removes</caption>
+          <caption className="sr-only">{tape.caption}</caption>
           <thead>
             <tr>
-              <th scope="col">Rule</th>
-              <th scope="col">Decision</th>
-              <th scope="col">Points</th>
+              <th scope="col">{tape.rule}</th>
+              <th scope="col">{tape.decision}</th>
+              <th scope="col">{tape.points}</th>
             </tr>
           </thead>
           <tbody>
@@ -97,10 +88,12 @@ export function ScoreTape({ score, focusId, children }: { score: Score; focusId:
               return (
                 <tr key={item.id} data-outcome={own ? outcomeOf(item, own) : undefined}>
                   <th scope="row">
-                    <span className="id">{item.id}</span> <RuleLink id={item.id}>{item.label}</RuleLink>
+                    <span className={styles.rule}>
+                      <span className="id">{item.id}</span> <RuleLink id={item.id}>{text.rules[item.id].label}</RuleLink>
+                    </span>
                   </th>
-                  <td>{own && STATUS_LABELS[own.status]}</td>
-                  <td className="figures">{own && worth(item, own.points)}</td>
+                  <td>{own && text.status[own.status]}</td>
+                  <td className="figures">{own && tape.worth(own.points, item.weight)}</td>
                 </tr>
               )
             })}
@@ -108,15 +101,13 @@ export function ScoreTape({ score, focusId, children }: { score: Score; focusId:
           <tfoot>
             <tr>
               <th scope="row" colSpan={2}>
-                {score.earned} earned minus {score.deductions} deducted
+                {tape.sum(score.earned, score.deductions)}
               </th>
-              <td className="figures">
-                {score.net} of {score.available}
-              </td>
+              <td className="figures">{text.lab.outOf(formatScore(score.net), score.available)}</td>
             </tr>
           </tfoot>
         </table>
-      </details>
+      </div>
     </section>
   )
 }

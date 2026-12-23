@@ -1,13 +1,18 @@
-import { type CSSProperties, type KeyboardEvent, type PointerEvent, useState } from 'react'
+import { type CSSProperties, type KeyboardEvent, type PointerEvent, useId, useState } from 'react'
 import { sessionSpan } from '../../domain/explain.ts'
 import { type Example, LENGTH_LIMITS } from '../../domain/scenario.ts'
-import { DAY_MINUTES, dayName, formatDuration, formatTime, isWeekday, plural, toClock } from '../../domain/time.ts'
+import { DAY_MINUTES, isWeekday, toClock } from '../../domain/time.ts'
 import { conflictsFor, place, type Span, ticksFor, viewFor, type Zone, zonesWithin } from '../../domain/timeline.ts'
+import { useText } from '../../i18n/language.tsx'
+import { bold } from '../../i18n/rich.tsx'
+import type { Pace } from '../../state/useScenario.ts'
 import { Hatch } from '../../ui/Hatch.tsx'
 import styles from './SlotTimeline.module.css'
 
 type Props = {
   example: Example
+  /** A new count sends the light along the run again. */
+  beat: { count: number; pace: Pace }
   onChange: (part: { start?: string; minutes?: string }) => void
 }
 
@@ -36,12 +41,28 @@ function longestClear(session: Span, conflicts: readonly Zone[]): Span {
 
 const middleOf = (zone: Zone, view: Span) => place((zone.from + zone.to) / 2, view)
 
-/** Labels near an edge line up with their mark instead of centering on it, so they are never cut. */
-const edgeOf = (at: number, margin: number) => (at < margin ? 'left' : at > 100 - margin ? 'right' : undefined)
+/** Roughly how wide some words are, in letters, with a gap after them. A Chinese character takes the room of two. */
+const lettersIn = (words: string) => words.replace(/<.*?>/g, '').replace(/\p{Script=Han}/gu, '--').length + 1
+
+/** The share of the axis that each letter can take up before two neighbors meet. */
+function roomPerLetter(labels: readonly { at: number; letters: number }[]): string {
+  const rooms = labels.slice(1).map(({ at, letters }, i) => {
+    const before = labels[i]
+    return before ? (at - before.at) / ((letters + before.letters) / 2) : 100
+  })
+  return Math.min(100, ...rooms).toFixed(3)
+}
 
 const zoneKey = (zone: Zone) => `${zone.kind}${zone.offset}`
 
-export function SlotTimeline({ example, onChange }: Props) {
+/** How far along the run a conflict begins, from 0 to 1. */
+const reach = (zone: Zone, session: Span) =>
+  ({ '--reach': ((zone.from - session.from) / (session.to - session.from)).toFixed(3) }) as CSSProperties
+
+export function SlotTimeline({ example, beat, onChange }: Props) {
+  const text = useText()
+  const { lab } = text
+  const hint = useId()
   // The axis holds still during a drag and settles around the run on release.
   const [drag, setDrag] = useState<Drag | null>(null)
 
@@ -49,17 +70,18 @@ export function SlotTimeline({ example, onChange }: Props) {
   const view = drag?.view ?? viewFor(session)
   const conflicts = conflictsFor(example.day, session)
   const clear = longestClear(session, conflicts)
-  const ticks = ticksFor(view)
-  const [first, second] = ticks.filter((tick) => tick.label).map((tick) => place(tick.at, view))
-  const spacing = (second ?? 100) - (first ?? 0)
+  const measured = conflicts.map((zone) => {
+    const length = text.duration(zone.to - zone.from)
+    const words = (zone.kind === 'work' ? lab.insideWork : lab.insideNight)(length)
+    return { zone, at: middleOf(zone, view), length, words }
+  })
+  const room = {
+    '--room': roomPerLetter(measured.map(({ at, words }) => ({ at, letters: lettersIn(words) }))),
+    '--room-short': roomPerLetter(measured.map(({ at, length }) => ({ at, letters: lettersIn(length) }))),
+  }
   const midnight = place(DAY_MINUTES, view)
   // Close to the edge there is no room for the name, and the run never reaches that day.
   const showsNextDay = midnight < 88
-  // Two conflicts can sit closer together than their full labels.
-  const crowded = conflicts.some((zone, i) => {
-    const before = conflicts[i - 1]
-    return before && middleOf(zone, view) - middleOf(before, view) < 28
-  })
 
   // Tuesday has work on every neighboring day, so it yields every possible band.
   // Weekend work bands stay mounted but transparent, which lets them fade.
@@ -125,7 +147,7 @@ export function SlotTimeline({ example, onChange }: Props) {
   const bar = box(session, view)
 
   return (
-    <div className={styles.timeline} data-dragging={drag !== null || undefined}>
+    <div className={styles.timeline} data-dragging={drag !== null || undefined} data-pace={beat.pace}>
       <div className={styles.days} data-pair={showsNextDay || undefined} aria-hidden="true">
         <DayName day={example.day} at={Math.max(0, place(0, view))} />
         {showsNextDay && <DayName day={example.day + 1} at={midnight} />}
@@ -134,34 +156,30 @@ export function SlotTimeline({ example, onChange }: Props) {
       <div className={styles.plot}>
         {bands.map((zone) => (
           <div key={zoneKey(zone)} className={styles.zone} data-kind={zone.kind} data-on={zone.on} style={box(zone, view)}>
-            <ZoneLabel zone={zone} day={dayName(example.day + zone.offset)} />
+            <ZoneLabel zone={zone} day={text.day(example.day + zone.offset)} />
           </div>
         ))}
 
-        <div
-          className={styles.ticks}
-          data-tight={spacing < 24 || undefined}
-          aria-hidden="true"
-        >
-          {ticks.map((tick) => (
+        <div aria-hidden="true">
+          {ticksFor(view).map(({ at, room: own }) => (
             <span
-              key={tick.at}
+              key={at}
               className={styles.tick}
-              data-major={tick.label !== null || undefined}
-              data-midnight={tick.at % DAY_MINUTES === 0 || undefined}
-              data-edge={edgeOf(place(tick.at, view), 6)}
-              style={{ left: percent(place(tick.at, view)) }}
+              data-major={own !== null || undefined}
+              data-midnight={at % DAY_MINUTES === 0 || undefined}
+              data-last={at === view.to || undefined}
+              style={{ '--at': place(at, view).toFixed(3), '--room': own?.toFixed(3) } as CSSProperties}
             >
-              {tick.label && <span>{tick.label}</span>}
+              {own !== null && <span>{text.timeShort(at)}</span>}
             </span>
           ))}
         </div>
 
         <span className={`${styles.time} ${styles.from} figures`} style={{ right: percent(100 - place(session.from, view)) }}>
-          {formatTime(session.from)}
+          {text.time(session.from)}
         </span>
         <span className={`${styles.time} ${styles.until} figures`} style={{ left: percent(place(session.to, view)) }}>
-          {formatTime(session.to)}
+          {text.time(session.to)}
         </span>
 
         <div
@@ -169,88 +187,90 @@ export function SlotTimeline({ example, onChange }: Props) {
           style={bar}
           role="slider"
           tabIndex={0}
-          aria-label="Start time"
+          aria-label={lab.sliderStart}
+          aria-describedby={hint}
           aria-valuemin={0}
           aria-valuemax={DAY_MINUTES - 1}
           aria-valuenow={session.from}
-          aria-valuetext={`${formatTime(session.from)}, ${dayName(example.day)}`}
+          aria-valuetext={lab.startValue(text.time(session.from), text.day(example.day))}
           onKeyDown={(event) => onKey('start', event)}
           {...dragProps('start')}
         >
           {conflicts.map((zone) => (
-            <span key={zoneKey(zone)} className={styles.conflict} style={box(zone, session)}>
+            <span
+              // Restarted with the light, which sets the overlap off as it gets there.
+              key={`${zoneKey(zone)}/${beat.count}`}
+              className={styles.conflict}
+              style={{ ...box(zone, session), ...reach(zone, session) }}
+            >
               <Hatch color="var(--salmon)" ground="var(--green)" angle={zone.kind === 'work' ? 45 : 135} />
             </span>
           ))}
           <span className={styles.length} style={box(clear, session)}>
-            <span>{formatDuration(example.minutes)}</span>
+            <span>{text.duration(example.minutes)}</span>
           </span>
+          {!drag && <span key={beat.count} className={styles.scan} aria-hidden="true" />}
         </div>
         <div
           className={styles.end}
           style={{ left: percent(place(session.to, view)) }}
           role="slider"
           tabIndex={0}
-          aria-label="Length"
+          aria-label={lab.sliderLength}
+          aria-describedby={hint}
           aria-valuemin={LENGTH_LIMITS.min}
           aria-valuemax={LENGTH_LIMITS.max}
           aria-valuenow={example.minutes}
-          aria-valuetext={`${plural(example.minutes, 'minute')}, ends ${formatTime(session.to)}`}
+          aria-valuetext={lab.lengthValue(text.minutes(example.minutes), text.time(session.to))}
           onKeyDown={(event) => onKey('length', event)}
           {...dragProps('length')}
         />
 
-        {conflicts.map((zone) => (
+        {measured.map(({ zone, at, words }) => (
           <div
-            key={zoneKey(zone)}
+            key={`${zoneKey(zone)}/${beat.count}`}
             className={styles.bracket}
             data-kind={zone.kind}
-            data-shared={conflicts.length > 1 || undefined}
-            data-crowded={crowded || undefined}
-            style={box(zone, view)}
+            style={{ ...box(zone, view), ...reach(zone, session) }}
           >
-            <p data-edge={conflicts.length > 1 ? undefined : edgeOf(middleOf(zone, view), 32)}>
-              <b className="figures">{formatDuration(zone.to - zone.from)}</b>
-              <span> {zone.kind === 'work' ? 'inside work hours' : 'overnight'}</span>
-            </p>
+            <p style={{ ...room, '--at': at.toFixed(3) } as CSSProperties}>{bold(words)}</p>
           </div>
         ))}
       </div>
+      {/* One hint at a time: how to drag, or how the keys work once the bar has the keyboard. */}
       <p className={styles.hint}>
-        Drag the bar to move the run, or its right edge to change the length.{' '}
-        <span>Arrow keys move by one minute. Add Shift for 15.</span>
+        <span>{lab.drag}</span>
+        <span id={hint}>{lab.keys}</span>
       </p>
     </div>
   )
 }
 
-/** Sits where its day begins. On phones, two names on one axis shorten to "Wed" and "Thu". */
+/** Sits where its day begins. On phones, two names on one axis use their short forms. */
 function DayName({ day, at }: { day: number; at: number }) {
-  const name = dayName(day)
+  const text = useText()
+  const full = text.day(day)
+  const short = text.dayShort(day)
+  const style = { '--at': percent(at), '--letters': full.length, '--short-letters': short.length }
   return (
-    <span className={styles.day} style={{ '--at': percent(at), '--letters': name.length } as CSSProperties}>
-      {name.slice(0, 3)}
-      <span>{name.slice(3)}</span>
+    <span className={styles.day} style={style as CSSProperties}>
+      <span className={styles.full}>{full}</span>
+      <span className={styles.short}>{short}</span>
     </span>
   )
 }
 
 /** The longest version that fits is drawn over the shorter ones, so a narrow zone never cuts a word. */
 function ZoneLabel({ zone, day }: { zone: Zone & { on: boolean }; day: string }) {
-  const night = zone.kind === 'night'
-  const short = night ? 'Night' : zone.on ? 'Work' : 'No work'
-  const name = night ? 'Overnight' : zone.on ? 'Work hours' : `No work on ${day}`
-  const hours = night ? '11 PM to 5 AM' : zone.on ? '9 AM to 5 PM' : ''
+  const { lab } = useText()
+  const { name, short, hours } =
+    zone.kind === 'night' ? lab.night : zone.on ? lab.work : { name: lab.noWork(day), short: lab.noWorkShort, hours: '' }
   return (
     <>
-      <span className="sr-only">
-        {name} {hours}
-      </span>
-      {[[short], [name], [name, hours]].map((parts) => (
-        <span key={parts.join()} className={styles.zoneLabel} aria-hidden="true">
-          <span>
-            {parts.map((part, i) => part && <span key={part}>{i ? part : <b>{part}</b>} </span>)}
-          </span>
+      <span className="sr-only">{`${name} ${hours}`.trim()}</span>
+      {[[short], [name], [name, hours]].map((parts, version) => (
+        <span key={version} className={styles.zoneLabel} aria-hidden="true">
+          <span>{parts.map((part, i) => part && <span key={part}>{i ? part : <b>{part}</b>}</span>)}</span>
         </span>
       ))}
     </>

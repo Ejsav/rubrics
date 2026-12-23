@@ -1,21 +1,6 @@
-.week {
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--green-line);
-}
-.head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.25rem 2rem;
-  margin-bottom: 1rem;
-}
-.head h2 {
-  font-size: 1.25rem;
-  letter-spacing: -0.01em;
-}
 .reading {
-  font-size: var(--text-sm);
+  margin-bottom: 1rem;
+  font-variant-numeric: tabular-nums;
   color: var(--mist);
 }
 .reading b {
@@ -24,6 +9,7 @@
 
 .grid {
   --lane: 1.625rem;
+  container: week / inline-size;
   display: grid;
   grid-template-columns: 3rem minmax(0, 1fr);
 }
@@ -74,7 +60,7 @@
   color: var(--salmon);
 }
 .band[data-kind='night'] {
-  background: #051f20;
+  background: var(--green-deep);
   color: var(--salmon);
 }
 .band span {
@@ -135,16 +121,32 @@
   font: 500 var(--text-xs) / 1 var(--display);
   color: var(--mist-soft);
 }
-.axis span {
+.axis > span {
   position: absolute;
   transform: translateX(-50%);
   white-space: nowrap;
 }
-.axis span:first-child {
+.axis > span:first-child {
   transform: none;
 }
-.axis span:last-child {
+.axis > span:last-child {
   transform: translateX(-100%);
+}
+/* Fewer hours first, then two short lines each, so the times stay apart in every language. */
+@container week (max-width: 48.99rem) {
+  .axis > span:nth-child(even) {
+    display: none;
+  }
+}
+@container week (max-width: 26.99rem) {
+  .axis {
+    height: 2.125rem;
+  }
+  .axis > span > span {
+    display: block;
+    line-height: 1.35;
+    text-align: center;
+  }
 }
 
 .foot {
@@ -178,27 +180,10 @@
   box-shadow: inset 0 0 0 1px var(--lane);
 }
 .key li[data-kind='night']::before {
-  background: #051f20;
+  background: var(--green-deep);
   box-shadow: inset 0 0 0 1px var(--lane);
 }
 
-.list summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.25em;
-  list-style: none;
-}
-.list summary::-webkit-details-marker {
-  display: none;
-}
-.list summary:hover {
-  color: var(--lime);
-}
 .list dl {
   max-width: 44rem;
   padding-bottom: 0.75rem;
@@ -218,9 +203,6 @@
 }
 
 @media (max-width: 47.99rem) {
-  .axis span:nth-child(even) {
-    display: none;
-  }
   .grid {
     grid-template-columns: 2.5rem minmax(0, 1fr);
   }

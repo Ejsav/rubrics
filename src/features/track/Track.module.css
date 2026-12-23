@@ -1,0 +1,23 @@
+.track {
+  pointer-events: none;
+}
+.track path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.lane {
+  stroke: var(--lane);
+  stroke-width: var(--lane-stroke, 1.5px);
+}
+.lime {
+  stroke: var(--lime);
+  stroke-width: var(--lime-stroke, 4px);
+}
+.gap,
+.runner {
+  stroke: var(--green);
+  stroke-linecap: round;
+}
+.runner {
+  stroke: var(--lime);
+}

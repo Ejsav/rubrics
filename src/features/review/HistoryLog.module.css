@@ -1,24 +1,32 @@
-.history header {
+.history {
+  padding: 0.875rem 1.375rem 1.125rem;
+  border: 1px solid var(--green-line);
+  border-radius: var(--radius-lg);
+}
+.history header,
+.history header div {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
 }
 .history h3 {
   margin-right: auto;
-  font-size: 1.1875rem;
+  font-size: 1.125rem;
 }
 .empty {
-  margin-top: 0.75rem;
+  margin-top: 0.5rem;
   font-size: var(--text-sm);
-  color: var(--ink-soft);
+  line-height: 1.45;
+  color: var(--mist-soft);
 }
 .steps {
   /* Whatever is left below the score, so the list never runs past the window. */
-  max-height: clamp(7rem, 100vh - 36rem, 14rem);
+  max-height: clamp(6.875rem, 100vh - 41rem, 14rem);
   margin-top: 0.75rem;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-block: 1px solid var(--divider);
+  border-top: 1px solid var(--green-line);
 }
 .steps button {
   display: grid;
@@ -36,24 +44,35 @@
   text-align: left;
 }
 .steps li + li button {
-  border-top: 1px solid #e3ebe7;
+  border-top: 1px solid var(--green-line);
 }
 .steps button:hover {
-  background: var(--sage);
+  background: var(--green-raised);
 }
 .steps button:focus-visible {
   outline-offset: -3px;
 }
 .steps [aria-current] {
-  border-left-color: var(--teal);
-  background: var(--sage);
+  border-left-color: var(--lime);
+  background: var(--panel);
   font-weight: 600;
 }
 .steps :global(.id) {
-  color: var(--ink-faint);
+  color: var(--mist-soft);
 }
 .steps [data-undone] button {
-  color: var(--ink-faint);
+  color: var(--mist-soft);
   text-decoration: line-through;
   text-decoration-thickness: 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .steps [aria-current] {
+    animation: enter 260ms var(--ease);
+  }
+}
+@keyframes enter {
+  from {
+    border-left-color: transparent;
+    background: var(--green-zone);
+  }
 }

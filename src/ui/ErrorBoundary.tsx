@@ -1,8 +1,11 @@
 import { Component, type ReactNode } from 'react'
+import type { Catalog } from '../i18n/en.ts'
+import { useText } from '../i18n/language.tsx'
 import { Button } from './Button.tsx'
 import styles from './ErrorBoundary.module.css'
 
-type Props = { /** What stopped working, such as "The comparison". */ name: string; children: ReactNode }
+type Part = keyof Catalog['broken']['parts']
+type Props = { /** What to name in the message if it stops working. */ part: Part; children: ReactNode }
 
 /** Contains a crash, or a chunk that failed to download, to one part of the page. */
 export class ErrorBoundary extends Component<Props, { failed: boolean }> {
@@ -13,15 +16,18 @@ export class ErrorBoundary extends Component<Props, { failed: boolean }> {
   }
 
   override render() {
-    if (!this.state.failed) return this.props.children
-    return (
-      <div role="alert" className={styles.failure}>
-        <p>
-          <b>{this.props.name} stopped working.</b> Reloading usually fixes it. The rest of the page still works, so download any
-          review you want to keep first.
-        </p>
-        <Button onClick={() => window.location.reload()}>Reload the page</Button>
-      </div>
-    )
+    return this.state.failed ? <Failure part={this.props.part} /> : this.props.children
   }
+}
+
+function Failure({ part }: { part: Part }) {
+  const { broken } = useText()
+  return (
+    <div role="alert" className={styles.failure}>
+      <p>
+        <b>{broken.parts[part]}</b> <span>{broken.text}</span>
+      </p>
+      <Button onClick={() => window.location.reload()}>{broken.reload}</Button>
+    </div>
+  )
 }

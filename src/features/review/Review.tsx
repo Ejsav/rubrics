@@ -1,79 +1,59 @@
-import { type KeyboardEvent, useCallback, useEffect, useReducer, useState } from 'react'
-import { RULES, ruleById, formatScore, TOTALS } from '../../domain/rubric.ts'
+import { type KeyboardEvent, useEffect } from 'react'
+import { formatScore, ruleById, RULES, TOTALS } from '../../domain/rubric.ts'
+import { useText } from '../../i18n/language.tsx'
+import { bold, rich } from '../../i18n/rich.tsx'
 import { canRedo, canUndo, current } from '../../state/history.ts'
-import {
-  choicesFor,
-  entryFor,
-  hasEdits,
-  reduceWorkspace,
-  scoreEntries,
-  type Slot,
-  SLOTS,
-  startWorkspace,
-  type WorkspaceAction,
-} from '../../state/reviews.ts'
+import { choicesFor, entryFor, scoreEntries, type Slot, SLOTS } from '../../state/reviews.ts'
+import type { ReviewControls } from '../../state/useReviews.ts'
 import { useAnnounce } from '../../ui/announcer.tsx'
 import { Segmented } from '../../ui/Segmented.tsx'
-import { Agreement } from './Agreement.tsx'
+import { StepHead } from '../../ui/StepHead.tsx'
 import { HistoryLog } from './HistoryLog.tsx'
 import styles from './Review.module.css'
 import { ReviewRow } from './ReviewRow.tsx'
 import { Summary } from './Summary.tsx'
+import { TallyFigure } from './TallyFigure.tsx'
 
-export function Review() {
-  const [{ slot, history }, dispatch] = useReducer(reduceWorkspace, undefined, startWorkspace)
-  const [savedKey, setSavedKey] = useState(0)
+/** The key as a Latin letter or digit, so the shortcuts also work on a Hindi keyboard. */
+const latinKey = ({ key, code }: KeyboardEvent) =>
+  (/^[ -~]$/.test(key) ? key : code.replace(/^(Key|Digit)/, '')).toLowerCase()
+
+export function Review({ slot, history, reviews, entries, dispatch, markSaved }: ReviewControls) {
+  const { review } = useText()
   const announce = useAnnounce()
-
-  const step = current(history)
-  const reviews = step.state
-  const entries = reviews[slot]
-  const score = scoreEntries(entries)
-  const unsaved = step.key !== savedKey && SLOTS.some((name) => hasEdits(reviews[name]))
-
-  const act = useCallback((action: WorkspaceAction) => dispatch(action), [])
+  const { action } = current(history)
+  const { net, available, reviewed, total, complete } = scoreEntries(entries)
 
   // Say what changed, but not on every keystroke of a note.
-  const { net, reviewed, total, complete } = score
   useEffect(() => {
-    if (step.action && step.action.type !== 'note')
-      announce(`Review ${slot}: ${formatScore(net)} points${complete ? '' : ' so far'}, ${reviewed} of ${total} reviewed.`)
-  }, [announce, step.action, slot, net, reviewed, total, complete])
-
-  // Reviews live only in this tab, so a stray reload should ask first.
-  useEffect(() => {
-    if (!unsaved) return
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [unsaved])
+    if (action && action.type !== 'note') announce(review.announce(slot, formatScore(net), complete, reviewed, total))
+  }, [announce, review, action, slot, net, complete, reviewed, total])
 
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {
     const target = event.target as HTMLElement
     // Notes keep the browser's own editing keys.
     if (target.matches('textarea') || target.closest('dialog') || event.altKey) return
+    const key = latinKey(event)
 
     if (event.ctrlKey || event.metaKey) {
-      const key = event.key.toLowerCase()
       const back = key === 'z' && !event.shiftKey
       const forward = key === 'y' || (key === 'z' && event.shiftKey)
       if (back ? !canUndo(history) : !forward || !canRedo(history)) return
       event.preventDefault()
-      act({ type: 'travel', cursor: history.cursor + (back ? -1 : 1) })
+      dispatch({ type: 'travel', cursor: history.cursor + (back ? -1 : 1) })
       return
     }
 
     const row = target.closest<HTMLElement>('[data-rule]')
-    const id = row?.dataset.rule
-    if (!row || !id) return
-    const [first, second, none] = choicesFor(ruleById(id))
-    const status = { 1: first, 2: second, 0: none }[event.key]
+    const rule = RULES.find(({ id }) => id === row?.dataset.rule)
+    if (!row || !rule) return
+    const [first, second, none] = choicesFor(ruleById(rule.id))
+    const status = { 1: first, 2: second, 0: none }[key]
     if (status) {
       event.preventDefault()
-      act({ type: 'decide', slot, id, status })
+      dispatch({ type: 'decide', slot, id: rule.id, status })
       return
     }
-    const key = event.key.toLowerCase()
     if (key === 'e') row.querySelector('textarea')?.focus()
     else if (key === 'j' || key === 'k')
       (key === 'j' ? row.nextElementSibling : row.previousElementSibling)?.querySelector<HTMLInputElement>('input:checked')?.focus()
@@ -82,59 +62,47 @@ export function Review() {
   }
 
   return (
-    <section id="review" className={`no-print ${styles.review}`} aria-labelledby="review-title">
+    <section id="review" className={`dark no-print ${styles.review}`} aria-labelledby="review-title">
       {/* Shortcuts are extra. Every row already works with its own radio buttons and text field. */}
       {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
       <div className="wrap" onKeyDown={onKeyDown}>
-        <header className={styles.intro}>
-          <p className="eyebrow">Reviewer workspace</p>
-          <h2 id="review-title">Review a plan by hand</h2>
-          <p>
-            Open any 5K plan next to this page and decide each rule yourself. Nothing here is graded automatically, and your
-            notes stay in this tab unless you download them.
-          </p>
-        </header>
+        <StepHead step="review" title={review.title} line={review.line} more={review.more} figure={<TallyFigure />} />
 
         <div className={styles.workspace}>
-          <div className={styles.sheet}>
+          <div className={`paper ${styles.card}`}>
             <div className={styles.bar}>
               <Segmented
-                legend="Review slot"
+                legend={review.slots}
                 className={styles.slots}
                 options={SLOTS.map((name) => ({
                   value: name,
                   label: (
                     <>
-                      Review {name}{' '}
-                      <span className="figures">
-                        {scoreEntries(reviews[name]).reviewed}/{TOTALS.rules}
-                      </span>
+                      <span>{review.name(name)}</span>{' '}
+                      <span className="figures">{`${scoreEntries(reviews[name]).reviewed}/${TOTALS.rules}`}</span>
                     </>
                   ),
                 }))}
                 value={slot}
-                onChange={(next: Slot) => act({ type: 'switch', slot: next })}
+                onChange={(next: Slot) => dispatch({ type: 'switch', slot: next })}
               />
-              <p className={styles.keys}>
-                In a row, <kbd>1</kbd> and <kbd>2</kbd> decide, <kbd>0</kbd> clears, <kbd>E</kbd> opens evidence, <kbd>J</kbd> and{' '}
-                <kbd>K</kbd> move.
-              </p>
+              <ul className={styles.help}>
+                <li>{bold(review.help.rule)}</li>
+                <li>{bold(review.help.penalty)}</li>
+                <li>{bold(review.help.open)}</li>
+              </ul>
             </div>
-            <ol className={styles.rows} aria-label={`Review ${slot}`}>
+            <ol className={styles.rows} aria-label={review.name(slot)}>
               {RULES.map((rule) => (
-                <ReviewRow key={rule.id} rule={rule} slot={slot} entry={entryFor(entries, rule.id)} dispatch={act} />
+                <ReviewRow key={rule.id} rule={rule} slot={slot} entry={entryFor(entries, rule.id)} dispatch={dispatch} />
               ))}
             </ol>
+            <p className={styles.keys}>{rich(review.keys, { kbd: (key) => <kbd>{key}</kbd> })}</p>
             <a href="#summary" className={`dark ${styles.dock}`}>
-              <span>
-                Review {slot}, {complete ? 'complete' : 'provisional'}
-              </span>
-              <span className="figures">
-                <b>{formatScore(net)}</b> of {score.available}
-              </span>
-              <span className="figures">
-                {reviewed}/{total}
-              </span>
+              <span>{review.dock(slot, complete)}</span>
+              <b className="figures">{formatScore(net)}</b>
+              <span className="figures">{`${reviewed}/${total}`}</span>
+              <span className="sr-only">{review.score(formatScore(net), available, complete)}</span>
             </a>
           </div>
 
@@ -142,15 +110,13 @@ export function Review() {
             <Summary
               slot={slot}
               entries={entries}
-              onReset={() => act({ type: 'reset', slot })}
-              onLoad={(loaded) => act({ type: 'load', slot, entries: loaded })}
-              onSaved={() => setSavedKey(step.key)}
+              onReset={() => dispatch({ type: 'reset', slot })}
+              onLoad={(loaded) => dispatch({ type: 'load', slot, entries: loaded })}
+              onSaved={markSaved}
             />
-            <HistoryLog history={history} onTravel={(cursor) => act({ type: 'travel', cursor })} />
+            <HistoryLog history={history} onTravel={(cursor) => dispatch({ type: 'travel', cursor })} />
           </div>
         </div>
-
-        <Agreement reviews={reviews} />
       </div>
     </section>
   )

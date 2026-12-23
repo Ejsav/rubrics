@@ -25,12 +25,30 @@
 /* Every size is set against a 1200 wide sheet, so it scales as one picture. */
 .sheet {
   --u: calc(100cqi / 1200);
+  --title: 50;
+  --text: 17.5;
+  --basis: 112;
   display: flex;
   flex-direction: column;
   aspect-ratio: 3 / 2;
   overflow: hidden;
   background: var(--white);
   line-height: 1.2;
+}
+
+/* Longer words, same sheet: the title stays on one line, clear of the track. */
+.sheet:lang(es) {
+  --title: 36;
+  --text: 16.5;
+  --basis: 134;
+}
+.sheet:lang(hi) {
+  --title: 40;
+  --text: 16.5;
+}
+/* Hindi has marks above and below its letters, which touch when two lines sit this close. */
+.sheet:lang(hi) .rules td {
+  line-height: 1.45;
 }
 
 .head {
@@ -49,9 +67,13 @@
   height: 100%;
 }
 .head h1 {
+  display: grid;
+  align-content: center;
+  height: calc(50 * var(--u));
   margin-top: calc(9 * var(--u));
-  font-size: calc(50 * var(--u));
+  font-size: calc(var(--title) * var(--u));
   line-height: 1;
+  white-space: nowrap;
 }
 .head p {
   font-size: calc(15.5 * var(--u));
@@ -63,7 +85,7 @@
   gap: calc(10 * var(--u));
   font-size: calc(11.5 * var(--u));
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: var(--spaced);
   text-transform: uppercase;
   color: var(--lime);
 }
@@ -83,7 +105,8 @@
 }
 .rules :is(th, td) {
   padding: 0;
-  font-size: calc(17.5 * var(--u));
+  font-size: calc(var(--text) * var(--u));
+  text-wrap: balance;
 }
 .rules :is(th, td):first-child {
   width: calc(96 * var(--u));
@@ -93,14 +116,14 @@
   width: calc(205 * var(--u));
 }
 .rules :is(th, td):nth-child(4) {
-  width: calc(112 * var(--u));
+  width: calc(var(--basis) * var(--u));
 }
 .rules thead th {
   height: calc(41 * var(--u));
   background: var(--sage);
   font-size: calc(12.5 * var(--u));
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: var(--spaced);
   text-transform: uppercase;
   color: var(--ink-soft);
 }
@@ -167,15 +190,15 @@
   padding-inline: calc(45 * var(--u));
   font-size: calc(16 * var(--u));
 }
-.foot dl > div {
-  display: flex;
-  gap: calc(14 * var(--u));
+.foot dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: calc(5 * var(--u)) calc(14 * var(--u));
 }
-.foot dl > div + div {
-  margin-top: calc(5 * var(--u));
+.foot dl > div {
+  display: contents;
 }
 .foot dt {
-  width: calc(80 * var(--u));
   font-weight: 700;
   white-space: nowrap;
   color: var(--lime);
@@ -183,7 +206,7 @@
 .foot > p {
   font-size: calc(11.5 * var(--u));
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: var(--spaced);
   text-align: right;
   text-transform: uppercase;
   color: var(--mist);
@@ -192,7 +215,7 @@
   display: block;
   margin-top: calc(3 * var(--u));
   font: 700 calc(22 * var(--u)) / 1.1 var(--display);
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   text-transform: none;
   color: var(--white);
 }

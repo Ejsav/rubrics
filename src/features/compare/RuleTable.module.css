@@ -10,26 +10,25 @@
   min-width: 0;
 }
 
-/* Views hide columns. The print stylesheet shows them again. */
+/* Views hide columns, and the reasons live in the details. The print stylesheet shows them all again. */
+.table .why,
 .table[data-view='both'] .gap,
 .table[data-view='revised'] :is(.draft, .gap),
-.table[data-view='original'] :is(.revised, .points, .why) {
+.table[data-view='original'] :is(.revised, .points) {
   display: none;
 }
 
 /* Heading row */
 .table thead {
   position: sticky;
-  top: 0;
+  top: var(--header);
   z-index: 2;
   background: var(--green);
   color: var(--white);
 }
 .table thead th {
-  padding: 1rem;
-  font: 700 var(--text-xs) / 1.2 var(--body);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  padding: 0.875rem 1rem;
+  font: 700 var(--text-sm) / 1.2 var(--body);
 }
 .table thead :is(.revised, .points) {
   color: var(--lime);
@@ -37,7 +36,7 @@
 
 /* Rows */
 .row {
-  scroll-margin-top: 3.25rem;
+  scroll-margin-top: calc(var(--header) + 2.875rem);
   background: var(--white);
 }
 .row[data-alternate] {
@@ -57,15 +56,44 @@
   padding: 0.9375rem 1rem;
   align-content: center;
   line-height: 1.38;
+  text-wrap: balance;
 }
+/* A picture and plain words first. The exact wording follows in the next columns. */
 .row .index {
-  font-size: var(--text-sm);
+  display: grid;
+  grid-template: 'icon name' auto 'icon plain' auto / 2.5rem minmax(0, 1fr);
+  column-gap: 0.875rem;
 }
-.row .index :global(.id) {
+.icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius);
+  background: #dfebe5;
+  color: var(--green);
+}
+.row[data-penalty] .icon {
+  background: #ffdcd2;
+  color: var(--brick);
+}
+.name {
+  grid-area: name;
+  font-size: var(--text-sm);
+  line-height: 1.3;
+}
+.name :global(.id) {
   color: var(--ink-faint);
 }
 .label {
-  font-weight: 600;
+  font-weight: 700;
+}
+.plain {
+  grid-area: plain;
+  margin-top: 0.125rem;
+  line-height: 1.38;
 }
 .row .draft {
   color: var(--ink-soft);
@@ -83,9 +111,17 @@
 .row[data-alternate] :is(.revised, .points) {
   background: var(--revised-alt);
 }
+/* Words that leave room to guess get a wavy line. Words a reviewer can check get a solid marker. */
+.row mark {
+  background: none;
+  color: inherit;
+}
+.row .draft mark {
+  text-decoration: underline wavy 1px #b98a3a;
+  text-underline-offset: 0.3em;
+}
 .row .revised mark {
   background: linear-gradient(transparent 58%, #bfe0cf 58%);
-  color: inherit;
 }
 .row .points {
   color: var(--teal);
@@ -102,11 +138,6 @@
 .points [data-basis='Judgment'] {
   color: var(--ochre);
 }
-.row .why {
-  font-size: var(--text-sm);
-  line-height: 1.45;
-}
-
 .row[data-penalty],
 .details[data-penalty] {
   background: var(--blush);
@@ -220,39 +251,29 @@
     clip-path: inset(50%);
   }
   .table .row {
-    grid-template: 'index points' auto 'draft draft' auto 'gap gap' auto 'revised revised' auto 'toggle toggle' auto /
-      minmax(0, 1fr) auto;
-    scroll-margin-top: 0.75rem;
-  }
-  .table[data-view='both'] .row {
-    grid-template: 'index points' auto 'draft draft' auto 'revised revised' auto 'toggle toggle' auto / minmax(0, 1fr) auto;
-  }
-  .table[data-view='revised'] .row {
-    grid-template: 'index points' auto 'revised revised' auto 'toggle toggle' auto / minmax(0, 1fr) auto;
-  }
-  .table[data-view='original'] .row {
-    grid-template: 'index index' auto 'draft draft' auto 'gap gap' auto 'toggle toggle' auto / minmax(0, 1fr) auto;
+    grid-template: 'index' auto 'draft' auto 'gap' auto 'revised' auto 'toggle' auto / minmax(0, 1fr);
+    scroll-margin-top: calc(var(--header) + 0.5rem);
   }
   .row > * {
     padding: 0 1rem;
   }
-  .row .why {
-    display: none;
-  }
   .row .index {
     grid-area: index;
-    padding-block: 1rem 0.625rem;
-    font-size: var(--text-md);
+    padding-block: 1rem 0.75rem;
   }
-  .label {
-    margin-left: 0.25rem;
-    font-weight: 700;
+  /* The points share the name's line, so the plain sentence below gets the full width. */
+  .table:not([data-view='original']) .name {
+    padding-right: 8rem;
+  }
+  .table:not([data-view='original']) .name:lang(zh) {
+    padding-right: 5.5rem;
   }
   .row .points,
   .row[data-alternate] .points,
   .row[data-penalty] .points {
-    grid-area: points;
-    padding-block: 0.9375rem 0.625rem;
+    grid-area: index;
+    place-self: start end;
+    padding-top: 0.75rem;
     background: none;
   }
   .points [data-basis] {
@@ -287,22 +308,33 @@
     color: var(--ink-soft);
   }
 }
+/* On the narrowest phones the points move below the plain sentence, so long names stay whole. */
+@media (max-width: 21.99rem) {
+  .table:not([data-view='original']) .row .index {
+    padding-bottom: 2.5rem;
+  }
+  .table:not([data-view='original']) .name,
+  .table:not([data-view='original']) .name:lang(zh) {
+    padding-right: 0;
+  }
+  .table .row .points {
+    place-self: end start;
+    padding: 0 1rem 0.625rem 4.375rem;
+  }
+}
 
 @media (min-width: 48rem) {
   .table {
-    --columns: 7.5rem minmax(0, 1fr) minmax(0, 1.15fr) 5.75rem 3.25rem;
+    --columns: minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 1fr) 5.75rem 3.25rem;
   }
   .table[data-view='revised'] {
-    --columns: 7.5rem minmax(0, 1fr) 5.75rem 3.25rem;
+    --columns: minmax(0, 1fr) minmax(0, 1.1fr) 5.75rem 3.25rem;
   }
   .table[data-view='original'] {
-    --columns: 7.5rem minmax(0, 1fr) minmax(0, 1.15fr) 3.25rem;
+    --columns: minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 1fr) 3.25rem;
   }
   .cellName {
     display: none;
-  }
-  .row .index > * {
-    display: block;
   }
   .table .points {
     padding-inline: 0.5rem 1rem;
@@ -332,29 +364,24 @@
     display: none;
   }
 }
-@media (min-width: 48rem) and (max-width: 74.99rem) {
-  .table .why {
-    display: none;
-  }
-}
-@media (min-width: 75rem) {
+@media (min-width: 64rem) {
   .table {
-    --columns: 9rem minmax(0, 1fr) minmax(0, 1.12fr) 6rem minmax(0, 1fr) 3.5rem;
+    --columns: minmax(0, 1.12fr) minmax(0, 0.9fr) minmax(0, 1fr) 7rem 3.75rem;
   }
   .table[data-view='revised'] {
-    --columns: 9rem minmax(0, 1.3fr) 6rem minmax(0, 1fr) 3.5rem;
+    --columns: minmax(0, 1fr) minmax(0, 1.1fr) 7rem 3.75rem;
   }
   .table[data-view='original'] {
-    --columns: 9rem minmax(0, 1fr) minmax(0, 1.15fr) 3.5rem;
+    --columns: minmax(0, 1.12fr) minmax(0, 0.9fr) minmax(0, 1fr) 3.75rem;
+  }
+  .table .index {
+    padding-left: 1.5rem;
   }
   .details > td {
-    padding-left: 10rem;
+    padding-left: 4.875rem;
   }
   .facts {
     grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-  }
-  .table:not([data-view='original']) .whyFact {
-    display: none;
   }
 }
 
@@ -397,8 +424,15 @@
     font-size: 8pt;
     line-height: 1.3;
   }
+  /* Spanish needs about a fifth more room than English to say the same. */
+  .table:lang(es) .row > *,
+  .table:lang(es) .row .why {
+    padding-block: 0.7mm;
+    font-size: 7.75pt;
+    line-height: 1.25;
+  }
   .table .row .draft b {
-    font-size: 8.5pt;
+    font-size: inherit;
   }
   /* A hard gradient edge can print as a line through the words. */
   .table .row .revised mark {
@@ -408,8 +442,9 @@
     background: #ffd6ca;
   }
   .table .points {
-    width: 8.5%;
+    width: 9.5%;
     text-align: right;
+    white-space: nowrap;
   }
   .table .points > * {
     display: block;
@@ -420,17 +455,19 @@
     font-size: 10.5pt;
   }
   .table .index {
-    width: 10.5%;
+    width: 15.5%;
   }
-  .table .index > * {
-    display: block;
-    margin: 0;
+  .table .index :is(.icon, .plain) {
+    display: none;
+  }
+  .table .name {
+    font-size: inherit;
   }
   .table .why {
-    width: 27%;
+    width: 26%;
   }
   .table .revised {
-    width: 29%;
+    width: 27%;
   }
   .table .row .points,
   .table .row[data-alternate] .points {

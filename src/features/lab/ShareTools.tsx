@@ -1,27 +1,31 @@
 import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
+import { useText } from '../../i18n/language.tsx'
 import { shareUrl } from '../../state/shareLink.ts'
 import type { Outcome, ScenarioControls } from '../../state/useScenario.ts'
 import { useAnnounce } from '../../ui/announcer.tsx'
 import { Button } from '../../ui/Button.tsx'
 import styles from './ShareTools.module.css'
+import { spokenResult } from './spokenResult.ts'
 
 const SlideDialog = lazy(() => import('../../exports/SlideDialog.tsx'))
 
 export function ShareTools({ scenario }: { scenario: ScenarioControls }) {
   const { outcome, isStart, restore } = scenario
+  const text = useText()
+  const { lab } = text
   const [exporting, setExporting] = useState(false)
   return (
     <div className={styles.tools}>
-      <Button onClick={restore} disabled={isStart}>
-        Restore example
-      </Button>
       <CopyLink key={outcome ? JSON.stringify(outcome.example) : 'invalid'} outcome={outcome} />
       <Button disabled={!outcome} onClick={() => setExporting(true)}>
-        Export slide
+        {lab.slide}
+      </Button>
+      <Button onClick={restore} disabled={isStart}>
+        {lab.restore}
       </Button>
       {exporting && outcome && (
         <Suspense>
-          <SlideDialog outcome={outcome} onClose={() => setExporting(false)} />
+          <SlideDialog outcome={outcome} summary={spokenResult(outcome, text)} onClose={() => setExporting(false)} />
         </Suspense>
       )}
     </div>
@@ -34,6 +38,7 @@ function CopyLink({ outcome }: { outcome: Outcome | null }) {
   const field = useRef<HTMLInputElement>(null)
   const id = useId()
   const announce = useAnnounce()
+  const { lab } = useText()
 
   useEffect(() => {
     if (state === 'manual') field.current?.select()
@@ -46,7 +51,7 @@ function CopyLink({ outcome }: { outcome: Outcome | null }) {
     try {
       await navigator.clipboard.writeText(url)
       setState('copied')
-      announce('Link copied. It holds the day, start time, length and early 5K setting.')
+      announce(lab.copiedNote)
     } catch {
       // No clipboard access: show the link so it can be copied by hand.
       setState('manual')
@@ -56,11 +61,11 @@ function CopyLink({ outcome }: { outcome: Outcome | null }) {
   return (
     <>
       <Button disabled={!outcome} onClick={() => outcome && void copy(shareUrl(outcome.example, window.location))}>
-        {state === 'copied' ? 'Link copied' : 'Copy link'}
+        {state === 'copied' ? lab.copied : lab.copy}
       </Button>
       {state === 'manual' && outcome && (
         <div className={styles.manual}>
-          <label htmlFor={id}>Copying is blocked in this browser. Copy the link from here:</label>
+          <label htmlFor={id}>{lab.copyByHand}</label>
           <input
             ref={field}
             id={id}

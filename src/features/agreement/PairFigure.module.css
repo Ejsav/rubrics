@@ -1,0 +1,80 @@
+.pair {
+  border-collapse: separate;
+  border-spacing: 0 0.375rem;
+}
+.pair thead th {
+  width: 3.5rem;
+  font: 700 1.25rem/1 var(--display);
+  text-align: center;
+  color: var(--mist);
+}
+.pair tbody :is(th, td) {
+  height: 3.25rem;
+  padding: 0.25rem 0.875rem;
+  border-block: 1px solid var(--green-line);
+  background: var(--panel);
+  font-size: var(--text-sm);
+  line-height: 1.25;
+}
+.pair tbody th {
+  border-left: 1px solid var(--green-line);
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+.pair tbody td:last-child {
+  border-right: 1px solid var(--green-line);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.pair tbody .mark {
+  padding-inline: 0;
+}
+.mark {
+  color: var(--salmon);
+}
+.mark[data-met] {
+  color: var(--lime);
+}
+.mark svg {
+  margin-inline: auto;
+}
+.result {
+  width: 38%;
+  font-weight: 700;
+  color: var(--lime);
+}
+.result span {
+  display: inline-block;
+}
+.pair tbody tr:not([data-same]) :is(th, td) {
+  border-color: var(--salmon);
+  background: #2b3130;
+}
+.pair tr:not([data-same]) .result {
+  color: var(--salmon);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-play='ready']) :is(.mark svg, .result span) {
+    opacity: 0;
+  }
+  :global([data-play='on']) .mark svg {
+    animation: mark 300ms calc(200ms + var(--i) * 420ms) cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+  }
+  :global([data-play='on']) .mark + .mark svg {
+    animation-delay: calc(360ms + var(--i) * 420ms);
+  }
+  :global([data-play='on']) .result span {
+    animation: compare 280ms calc(520ms + var(--i) * 420ms) var(--ease) backwards;
+  }
+}
+@keyframes mark {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes compare {
+  from {
+    opacity: 0;
+    transform: translateX(-0.75rem);
+  }
+}

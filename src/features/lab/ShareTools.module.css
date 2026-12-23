@@ -1,10 +1,17 @@
 .tools {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
 }
+.tools > button {
+  padding-inline: 0.5rem;
+  white-space: normal;
+}
+.tools > :nth-child(3),
 .manual {
-  flex-basis: 100%;
+  grid-column: 1 / -1;
+}
+.manual {
   font-size: var(--text-xs);
   color: var(--mist);
 }
@@ -18,16 +25,4 @@
   background: var(--green-raised);
   font-family: var(--mono);
   color: var(--white);
-}
-
-@media (max-width: 29.99rem) {
-  .tools {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    width: 100%;
-  }
-  .tools > :first-child,
-  .manual {
-    grid-column: 1 / -1;
-  }
 }

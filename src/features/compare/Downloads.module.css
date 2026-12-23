@@ -1,0 +1,10 @@
+.downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+@media (max-width: 29.99rem) {
+  .downloads > * {
+    flex: 1 1 auto;
+  }
+}

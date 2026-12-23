@@ -1,4 +1,6 @@
-import { type Criterion, isPenalty } from '../domain/rubric.ts'
+import { isPenalty, RULES } from '../domain/rubric.ts'
+import { forFile } from '../i18n/catalogs.ts'
+import type { Catalog } from '../i18n/en.ts'
 
 type Cell = string | number | null
 
@@ -12,19 +14,12 @@ export function csvCell(value: Cell): string {
 
 export const toCsv = (rows: readonly (readonly Cell[])[]) => rows.map((row) => row.map(csvCell).join(',')).join('\r\n') + '\r\n'
 
-/** The byte order mark tells Excel to read curly quotes as UTF-8. */
-export function rubricCsv(rules: readonly Criterion[]): string {
-  const header = ['id', 'check', 'draft_criterion', 'revised_rule', 'points', 'type', 'basis', 'category', 'rationale']
-  const rows = rules.map((rule) => [
-    rule.id,
-    rule.label,
-    rule.draft,
-    rule.rule,
-    rule.weight,
-    isPenalty(rule) ? 'Added penalty' : 'Revised criterion',
-    rule.basis,
-    rule.category,
-    rule.rationale,
-  ])
-  return `\uFEFF${toCsv([header, ...rows])}`
+/** The byte order mark tells Excel to read the text as UTF-8. */
+export function rubricCsv(text: Catalog): string {
+  const rows = RULES.map((rule) => {
+    const { label, draft, rule: revised, rationale } = text.rules[rule.id]
+    const type = isPenalty(rule) ? text.csv.penalty : text.csv.revised
+    return [rule.id, label, draft, revised, rule.weight, type, text.basis[rule.basis], text.category[rule.category], rationale]
+  })
+  return `\uFEFF${forFile(toCsv([text.csv.header, ...rows]))}`
 }

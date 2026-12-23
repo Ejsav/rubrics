@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { RULES } from '../domain/rubric.ts'
+import { en } from '../i18n/en.ts'
 import type { Entries } from '../state/reviews.ts'
 import { csvCell, rubricCsv, toCsv } from './csv.ts'
 import { agreementReport, plainMarkdown, reviewReport } from './report.ts'
@@ -28,7 +29,7 @@ function readCsv(text: string): string[][] {
 
 describe('CSV', () => {
   it('returns every rule unchanged after a round trip', () => {
-    const [, ...rows] = readCsv(rubricCsv(RULES).slice(1))
+    const [, ...rows] = readCsv(rubricCsv(en).slice(1))
     expect(rows).toHaveLength(14)
     rows.forEach((row, i) => {
       const rule = RULES[i]
@@ -105,7 +106,7 @@ describe('review files', () => {
   ])('refuses %s', (_, text) => {
     const result = decodeReview(text)
     expect(result.ok).toBe(false)
-    expect(result.ok ? '' : result.error).toMatch(/\.$/)
+    expect(result.ok ? '' : en.loadError(result.error)).toMatch(/\.$/)
   })
 
   it('works scores out again and ignores the ones in the file', () => {
@@ -119,7 +120,7 @@ describe('reports', () => {
     expect(plainMarkdown('![x](http://a.b) | <img src=x>\n# hi')).toBe(
       '\\!\\[x\\]\\(http\\:\\/\\/a\\.b\\) \\| &lt;img src=x\\> / \\# hi',
     )
-    const report = reviewReport('A', entries)
+    const report = reviewReport('A', entries, en)
     expect(report).toContain('**Provisional.** 2 of 14 rules reviewed by hand.')
     expect(report).not.toContain('<b>')
     const rows = report.split('\n').filter((line) => /^\| \d\d /.test(line))
@@ -129,8 +130,8 @@ describe('reports', () => {
 
   it('labels a simulated comparison as simulated', () => {
     const b: Entries = { '01': { status: 'missed', note: 'Six weeks' } }
-    expect(agreementReport(entries, b, { simulated: true })).toContain('Simulated example')
-    const real = agreementReport(entries, b, { simulated: false })
+    expect(agreementReport(entries, b, true, en)).toContain('Simulated example')
+    const real = agreementReport(entries, b, false, en)
     expect(real).not.toContain('Simulated')
     expect(real).toContain('0 of 1 shared decisions match')
     expect(real).toContain('−80')

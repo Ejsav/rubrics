@@ -1,28 +1,23 @@
-import { type Criterion, type FilterId, FILTERS, ruleById, RULES } from '../domain/rubric.ts'
+import { type Criterion, type FilterId, FILTERS, ruleById, type RuleId, RULES } from '../domain/rubric.ts'
 
-export const VIEWS = [
-  { id: 'original', label: 'Original' },
-  { id: 'both', label: 'Side by side' },
-  { id: 'revised', label: 'Revised' },
-] as const
-
-export type ViewId = (typeof VIEWS)[number]['id']
+export const VIEWS = ['original', 'both', 'revised'] as const
+export type ViewId = (typeof VIEWS)[number]
 
 export type Comparison = {
   view: ViewId
   filter: FilterId
   /** Ids of the rows whose details are showing. */
-  open: readonly string[]
+  open: readonly RuleId[]
   /** The row a link asked for. A new object every time, so asking twice still scrolls. */
-  target: { id: string } | null
+  target: { id: RuleId } | null
 }
 
 export type ComparisonAction =
   | { type: 'view'; view: ViewId }
   | { type: 'filter'; filter: FilterId }
-  | { type: 'toggle'; id: string }
-  | { type: 'open'; ids: readonly string[] }
-  | { type: 'reveal'; id: string }
+  | { type: 'toggle'; id: RuleId }
+  | { type: 'open'; ids: readonly RuleId[] }
+  | { type: 'reveal'; id: RuleId }
 
 export const START_COMPARISON: Comparison = { view: 'both', filter: 'all', open: [], target: null }
 
@@ -59,7 +54,7 @@ export function reduceComparison(state: Comparison, action: ComparisonAction): C
 }
 
 /** Reads "#rule-09". Anything else, including rules that do not exist, is null. */
-export function ruleFromHash(hash: string): string | null {
+export function ruleFromHash(hash: string): RuleId | null {
   const id = /^#rule-(\d{2})$/.exec(hash)?.[1]
   return RULES.find((rule) => rule.id === id)?.id ?? null
 }

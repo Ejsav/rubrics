@@ -14,7 +14,7 @@
   background: #2f665d;
 }
 .strip > .zone[data-kind='night'] {
-  background: #051f20;
+  background: var(--green-deep);
 }
 .strip > .midnight {
   border-left: 1px solid var(--lane-bright);

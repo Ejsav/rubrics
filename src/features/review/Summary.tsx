@@ -1,13 +1,14 @@
 import { type ChangeEvent, useState } from 'react'
 import { formatScore } from '../../domain/rubric.ts'
-import { download } from '../../exports/download.ts'
+import { download, fileName } from '../../exports/download.ts'
 import { reviewReport } from '../../exports/report.ts'
-import { decodeReview, encodeReview } from '../../exports/reviewFile.ts'
-import { describeRange, type Entries, hasEdits, scoreEntries, type Slot, tally } from '../../state/reviews.ts'
+import { decodeReview, encodeReview, type LoadError } from '../../exports/reviewFile.ts'
+import { useLanguage } from '../../i18n/language.tsx'
+import { bold } from '../../i18n/rich.tsx'
+import { type Entries, hasEdits, scoreEntries, type Slot, tally } from '../../state/reviews.ts'
 import { Button } from '../../ui/Button.tsx'
 import { Dialog } from '../../ui/Dialog.tsx'
-import { useTween } from '../../ui/useTween.ts'
-import { plural } from '../../domain/time.ts'
+import { Rolling } from '../../ui/Rolling.tsx'
 import { RangeBar } from './RangeBar.tsx'
 import styles from './Summary.module.css'
 
@@ -22,19 +23,21 @@ type Props = {
 type Pending = { type: 'reset' } | { type: 'load'; entries: Entries }
 
 export function Summary({ slot, entries, onReset, onLoad, onSaved }: Props) {
+  const { locale, text } = useLanguage()
+  const { review, lab } = text
   const score = scoreEntries(entries)
   const { decisions, notes, backed } = tally(entries)
-  const shown = useTween(score.net)
   const [pending, setPending] = useState<Pending | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<LoadError | null>(null)
   const edited = hasEdits(entries)
-  const other = slot === 'A' ? 'B' : 'A'
+  const name = `5k-review-${slot.toLowerCase()}`
 
   async function openFile(event: ChangeEvent<HTMLInputElement>) {
     const input = event.currentTarget
     const file = input.files?.[0]
     if (!file) return
-    const result = decodeReview(await file.text())
+    // A file that cannot be read at all gets the same answer as one with nothing useful in it.
+    const result = decodeReview(await file.text().catch(() => ''))
     // Lets the same file be picked again after a fix.
     input.value = ''
     setError(result.ok ? null : result.error)
@@ -50,59 +53,43 @@ export function Summary({ slot, entries, onReset, onLoad, onSaved }: Props) {
   }
 
   return (
-    <section id="summary" className={`dark ${styles.summary}`} aria-labelledby="summary-title">
+    <section id="summary" className={styles.summary} aria-labelledby="summary-title">
       <header>
-        <h3 id="summary-title">Review {slot}</h3>
+        <h3 id="summary-title">{review.name(slot)}</h3>
         <p className={styles.state} data-complete={score.complete || undefined} data-testid="review-state">
-          {score.complete ? 'Complete' : 'Provisional'}
+          {score.complete ? review.complete : review.provisional}
         </p>
       </header>
 
       <p className={styles.figure}>
-        <span className="sr-only">
-          {score.complete ? 'Score' : 'Score so far'} {formatScore(score.net)} of {score.available}
-        </span>
-        <span className={`${styles.net} display-figures`} aria-hidden="true" data-testid="review-net">
-          {formatScore(Math.round(shown))}
-        </span>
+        <span className="sr-only">{review.score(formatScore(score.net), score.available, score.complete)}</span>
+        <Rolling className={`${styles.net} display-figures`} value={score.net} aria-hidden="true" data-testid="review-net" />
         <span className={styles.of} aria-hidden="true">
-          of {score.available}
+          {lab.of(String(score.available))}
         </span>
       </p>
 
       <RangeBar net={score.net} low={score.low} high={score.high} />
       <p className={styles.range}>
-        {score.complete ? (
-          'Every rule is decided, so the score is settled.'
-        ) : (
-          <>
-            Can still land anywhere from <b className="figures">{describeRange(score)}</b>
-          </>
-        )}
+        {score.complete ? review.settled : bold(review.open(review.range(score.low, score.high)))}
       </p>
 
       <dl className={`${styles.facts} figures`}>
         <div>
-          <dt>Earned</dt>
+          <dt>{review.earned}</dt>
           <dd>{score.earned}</dd>
         </div>
         <div>
-          <dt>Deducted</dt>
+          <dt>{review.deducted}</dt>
           <dd>{score.deductions}</dd>
         </div>
         <div>
-          <dt>Reviewed</dt>
-          <dd>
-            {score.reviewed} of {score.total}
-          </dd>
+          <dt>{review.reviewed}</dt>
+          <dd>{review.count(score.reviewed, score.total)}</dd>
         </div>
         <div>
-          <dt>
-            <span className="sr-only">Decisions </span>With evidence
-          </dt>
-          <dd>
-            {backed} of {decisions}
-          </dd>
+          <dt>{review.backed}</dt>
+          <dd>{review.count(backed, decisions)}</dd>
         </div>
       </dl>
 
@@ -111,43 +98,45 @@ export function Summary({ slot, entries, onReset, onLoad, onSaved }: Props) {
           look="solid"
           disabled={!edited}
           onClick={() => {
-            download(`5k-review-${slot.toLowerCase()}.json`, encodeReview(slot, entries, new Date()), 'application/json')
+            download(fileName(name, 'json', locale), encodeReview(slot, entries, new Date()), 'application/json')
             onSaved()
           }}
         >
-          Download JSON
+          {review.json}
         </Button>
         <Button
           disabled={!edited}
-          onClick={() => download(`5k-review-${slot.toLowerCase()}.md`, reviewReport(slot, entries), 'text/markdown')}
+          onClick={() => download(fileName(name, 'md', locale), reviewReport(slot, entries, text), 'text/markdown')}
         >
-          Report
+          {review.report}
         </Button>
         <label className={styles.open}>
-          Load a file
+          <span>{review.load}</span>
           <input type="file" accept=".json,application/json" onChange={(event) => void openFile(event)} />
         </label>
         <Button disabled={!edited} onClick={() => setPending({ type: 'reset' })}>
-          Reset
+          {review.reset}
         </Button>
       </div>
       {error && (
         <p role="alert" className={styles.error}>
-          {error} Review {slot} was not changed.
+          {`${text.loadError(error)} ${review.unchanged(slot)}`}
         </p>
       )}
 
       {pending && (
-        <Dialog title={pending.type === 'reset' ? `Reset review ${slot}?` : `Replace review ${slot}?`} onClose={() => setPending(null)}>
+        <Dialog
+          title={pending.type === 'reset' ? review.resetAsk(slot) : review.replaceAsk(slot)}
+          onClose={() => setPending(null)}
+        >
           <p className={styles.warning}>
-            This clears {plural(decisions, 'decision')} and {plural(notes, 'note')}. Review {other} stays as it is, and you can
-            still undo this from the history.
+            {review.clears(text.decisions(decisions), text.notes(notes), slot === 'A' ? 'B' : 'A')}
           </p>
           <div className={styles.confirm}>
             <Button look="danger" onClick={confirm}>
-              {pending.type === 'reset' ? `Reset review ${slot}` : `Replace review ${slot}`}
+              {pending.type === 'reset' ? review.resetDo(slot) : review.replaceDo(slot)}
             </Button>
-            <Button onClick={() => setPending(null)}>Keep it</Button>
+            <Button onClick={() => setPending(null)}>{review.keep}</Button>
           </div>
         </Dialog>
       )}

@@ -1,17 +1,24 @@
-import source from '../../kit/rubric.json'
+import source from '../../kit/rubric.json' with { type: 'json' }
 import { evaluate } from '../../kit/scoring.ts'
 
+/** Listed out so TypeScript can check that every language covers every rule. parseRubric() holds the file to it. */
+export const RULE_IDS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14'] as const
+export type RuleId = (typeof RULE_IDS)[number]
+export const isRuleId = (id: unknown): id is RuleId => RULE_IDS.some((known) => known === id)
+
 export type Basis = 'Prompt' | 'Judgment'
+export const CATEGORIES = ['Instruction following', 'Reasoning', 'Formatting'] as const
+export type Category = (typeof CATEGORIES)[number]
 
 export type Criterion = {
-  id: string
+  id: RuleId
   label: string
   /** Wording from the AI-generated checklist. Null when the rule is an added penalty. */
   draft: string | null
   rule: string
   weight: number
   basis: Basis
-  category: string
+  category: Category
   rationale: string
 }
 
@@ -35,16 +42,19 @@ export function parseRubric(data: unknown): Rubric {
     const { basis, draft, weight } = row
     if (basis !== 'Prompt' && basis !== 'Judgment') throw new Error(`${where} has an unknown basis.`)
     if (draft !== null && typeof draft !== 'string') throw new Error(`${where} needs a draft or null.`)
+    if (!isRuleId(row.id)) throw new Error(`${where} has an unknown id.`)
+    const category = CATEGORIES.find((known) => known === row.category)
+    if (!category) throw new Error(`${where} has an unknown category.`)
     if (typeof weight !== 'number') throw new Error(`${where} needs a numeric weight.`)
     if ((draft === null) !== weight < 0) throw new Error(`${where} mixes up drafts and added penalties.`)
     return {
-      id: readText(row, 'id', where),
+      id: row.id,
       label: readText(row, 'label', where),
       draft,
       rule: readText(row, 'rule', where),
       weight,
       basis,
-      category: readText(row, 'category', where),
+      category,
       rationale: readText(row, 'rationale', where),
     }
   })
@@ -70,7 +80,7 @@ export const TOTALS = {
   floor: empty.low,
 } as const
 
-const index = new Map(RULES.map((rule) => [rule.id, rule]))
+const index = new Map<string, Criterion>(RULES.map((rule) => [rule.id, rule]))
 
 export function ruleById(id: string): Criterion {
   const rule = index.get(id)
@@ -79,11 +89,11 @@ export function ruleById(id: string): Criterion {
 }
 
 export const FILTERS = [
-  { id: 'all', label: 'All rules', test: () => true },
-  { id: 'prompt', label: 'Prompt requirements', test: (rule: Criterion) => rule.basis === 'Prompt' },
-  { id: 'judgment', label: 'Reviewer judgments', test: (rule: Criterion) => rule.basis === 'Judgment' },
-  { id: 'penalty', label: 'Penalties', test: isPenalty },
-] as const satisfies readonly { id: string; label: string; test: (rule: Criterion) => boolean }[]
+  { id: 'all', test: () => true },
+  { id: 'prompt', test: (rule: Criterion) => rule.basis === 'Prompt' },
+  { id: 'judgment', test: (rule: Criterion) => rule.basis === 'Judgment' },
+  { id: 'penalty', test: isPenalty },
+] as const satisfies readonly { id: string; test: (rule: Criterion) => boolean }[]
 
 export type FilterId = (typeof FILTERS)[number]['id']
 

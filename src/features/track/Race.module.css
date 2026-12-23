@@ -1,0 +1,118 @@
+.race {
+  pointer-events: none;
+}
+.lanes {
+  overflow: visible;
+}
+.lanes path {
+  fill: none;
+}
+.lane {
+  stroke: var(--green-line);
+  stroke-width: 1;
+}
+.finish {
+  stroke: var(--white);
+  stroke-width: 3;
+  stroke-dasharray: 5 5;
+}
+
+/* Both are one long dash: the trail ends at the light, and the light is a dash of no length with round ends. */
+.trail {
+  stroke: var(--lime);
+  stroke-width: 1.5;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: calc(1 - var(--at));
+  opacity: 0.5;
+}
+.light {
+  stroke: var(--lime);
+  stroke-width: var(--size);
+  stroke-linecap: round;
+  stroke-dasharray: 0 2;
+  stroke-dashoffset: calc(-1 * var(--at));
+}
+.runner[data-stopped] :is(.trail, .light) {
+  stroke: var(--salmon);
+}
+.runner[data-stopped] .trail {
+  opacity: 0.9;
+}
+.label {
+  fill: var(--salmon);
+  font-size: 17px;
+  text-anchor: middle;
+}
+
+.wide {
+  --size: 10px;
+  display: none;
+}
+.band {
+  --size: 5.5px;
+  width: calc(100% + 2 * var(--gutter));
+  margin: 1rem calc(-1 * var(--gutter)) 0;
+}
+.band .label {
+  font-size: 12px;
+}
+.band .finish {
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+
+@media (min-width: 48rem) {
+  .band {
+    max-height: 9rem;
+  }
+}
+@media (min-width: 64rem) {
+  .band {
+    display: none;
+  }
+  .wide {
+    display: block;
+    position: absolute;
+    right: calc(-1 * max(var(--gutter), (100vw - var(--page)) / 2));
+    bottom: 0;
+    width: clamp(32rem, 44vw, 44rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trail,
+  .light {
+    transition:
+      stroke-dashoffset 900ms cubic-bezier(0.3, 0.7, 0.2, 1),
+      stroke 300ms var(--ease);
+    animation: race calc(1300ms + var(--lead) * 45ms) cubic-bezier(0.35, 0.1, 0.2, 1) backwards;
+  }
+  .label {
+    animation: label 300ms 1500ms var(--ease) backwards;
+  }
+  /* The light changes color only once it has stopped. */
+  .runner[data-stopped] :is(.trail, .light) {
+    animation-name: race, stopped;
+    animation-duration: 1300ms, 1500ms;
+    animation-timing-function: cubic-bezier(0.35, 0.1, 0.2, 1), step-end;
+    animation-fill-mode: backwards;
+  }
+}
+@keyframes race {
+  from {
+    stroke-dashoffset: var(--start, 0);
+  }
+}
+.trail {
+  --start: 1;
+}
+@keyframes stopped {
+  from {
+    stroke: var(--lime);
+  }
+}
+@keyframes label {
+  from {
+    opacity: 0;
+  }
+}

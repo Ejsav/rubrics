@@ -31,8 +31,26 @@
   font-variant-numeric: tabular-nums;
 }
 .field select,
-.field > input {
+.clock input {
   padding-inline: 0.75rem;
+}
+.clock {
+  position: relative;
+  font: 600 1.0625rem/1 var(--display);
+}
+.clock span {
+  position: absolute;
+  inset: 0 2.5rem 0 calc(0.75rem + 1px);
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.clock[data-set] input:not(:focus) {
+  color: transparent;
+}
+.clock input:focus + span {
+  visibility: hidden;
 }
 .field select {
   appearance: none;
@@ -152,6 +170,10 @@
   background: var(--ink);
 }
 @media (forced-colors: active) {
+  /* These colors cannot be made transparent, so the field keeps the browser's own words. */
+  .clock span {
+    display: none;
+  }
   .toggle input::before {
     background: ButtonText;
   }
@@ -161,22 +183,30 @@
 }
 
 /* These follow the width of the column they sit in, which narrows again beside the score. */
+@container settings (max-width: 27.99rem) {
+  .controls > :nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+}
+@container settings (max-width: 49.99rem) {
+  .toggle {
+    margin-top: 0;
+  }
+}
 @container settings (min-width: 28rem) {
   .controls {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .toggle {
     grid-column: 1 / -1;
-    margin-top: 0;
   }
 }
-@container settings (min-width: 43rem) {
+@container settings (min-width: 50rem) {
   .controls {
     grid-template-columns: 9.5rem 9rem 10.5rem minmax(0, 1fr);
     gap: 1.25rem;
   }
   .toggle {
     grid-column: auto;
-    margin-top: 1.625rem;
   }
 }
